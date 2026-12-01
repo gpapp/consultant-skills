@@ -1,0 +1,23 @@
+{
+  "skill_name": "pptx-builder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a short branded deck from scratch: a cover, a 3-card overview, a 4-step chevron process and a readiness table. Put the Markdown source in the tool folder and build it into WIP. Do not touch the published deck.",
+      "expected_output": "A new Markdown source in 03 WIP/Deck Builder using base + elements (declarative v2) with valid geometry and palette tokens, that passes --check and --build, with the .pptx written only into WIP. No files in 99 Published materials or 10 Templates are modified.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I already built a deck from Markdown and now I changed two slide titles and added a new slide. Apply just those changes to the existing pptx without rebuilding or re-rendering every slide, and keep the manual formatting I did in PowerPoint on the slides I did not change.",
+      "expected_output": "Use --patch against the existing .sync.json sidecar: unchanged slides are reused (manual edits survive), only the changed/new slides are rebuilt, footer numbering is fixed, and the output reports reused/created/removed counts. No PDF/PNG rendering.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Recreate the published 21-slide deck in the 99 folder as a new Markdown source in WIP and tell me how close the two decks are, slide by slide.",
+      "expected_output": "A 21-slide declarative or legacy Markdown source in 03 WIP/Deck Builder built to a WIP-only .pptx, plus a per-slide text-coverage/visual comparison against the published deck that explicitly reports slide count, section count and any remaining gaps. 99 and 10 Templates left untouched.",
+      "files": []
+    }
+  ]
+}
