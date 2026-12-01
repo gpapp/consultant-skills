@@ -29,12 +29,14 @@ sources and the real template as the input.
   in `10 Templates/assets/icons/` (regenerate with the bundled extractor).
 - **Template-first.** Use the master's own cover, chapter, content and dark
   variations. Do not steal or duplicate slides from a finished deck.
-- **Template icons, not shapes.** Use the template's own line-art icons from
-  slides 57–62 — extracted PNGs live in `10 Templates/assets/icons/`. Never
-  substitute `MSO_SHAPE` glyphs; they read as clip-art beside the template's
-  line work. Icons are identified by grid position, sit on a contrast circle
-  (ICE_BLUE on white cards, WHITE on blue/grey cards), and are placed via
-  `icon:`. See `references/icons.md` and `10 Templates/<template>-guidance.md`.
+- **Icons by concept, one mechanism per deck.** Name an icon by concept
+  (`icon: shield`) and let the compiler choose: the template's own line-art PNGs
+  (slides 57–62, extracted to `10 Templates/assets/icons/`), a Fluent SVG
+  (`graphic: svg` — portable, recolourable, needs the set fetched once), or a
+  Segoe glyph chip (`graphic: glyph` — Windows only). Never substitute
+  `MSO_SHAPE` glyphs; they read as clip-art beside the template's line work. Never
+  mix the two glyph families in one deck: a codepoint draws a different picture in
+  each, and `--check` fails it. See `references/icons.md`.
 - **Palette tokens, never raw RGB.** Declarative YAML uses names like `DEEP_BLUE`,
   not hex or RGB values. The compiler rejects raw colours.
 - **Markdown is the source of truth.** Manual edits to a generated `.pptx` are
@@ -55,6 +57,9 @@ Put .potx or .pptx templates in 10 Templates/. In deck front matter, 	emplate: c
 | Design rules | Template guidance in `10 Templates/` (if present) |
 | Icon assets | `10 Templates/assets/icons/` (22 extracted PNGs) |
 | Icon extractor | `scripts/extract_template_icons.py` (this skill) — regenerate PNGs from the template |
+| Icon registry | `scripts/pptx_builder/icons.py` (this skill) — concepts, per-family codepoints, font probing |
+| SVG icon set | `assets/icons-svg/` (MIT Fluent set) — `scripts/fetch_fluent_icons.py` |
+| Glyph fonts | `Segoe Fluent Icons` / `Segoe MDL2 Assets` — Windows only, probed per codepoint |
 
 Flags: `--source`, `--template`, `--output`, `--dpi`, `--check`, `--build`,
 `--patch`, `--render`. The wrapper works from any directory.
@@ -154,6 +159,10 @@ Never trust `--check` alone — it checks text, not collisions.
 - Card titles should fit one line; kickers are limited to about 80 characters.
 - Panel items fit to the panel height — keep descriptions concise so text does
   not overflow; the compiler shrinks font only so far before clipping.
+- `graphic: svg` needs the SVG set on disk (`scripts/fetch_fluent_icons.py`);
+  without it `--check` errors and the build falls back to a glyph chip.
+- Glyph chips are Windows-only, and one family per deck: `fluent` and `mdl2`
+  draw different pictures at the same codepoint.
 - Keep content inside x 0.48–12.85 and y 1.51–6.78; the footer zone starts near 7.0.
 
 ## Bundled sources

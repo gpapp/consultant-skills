@@ -14,6 +14,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
 from .geometry import box
+from .icons import DEFAULT_FAMILY
 from .palette import color
 from .primitives import (
     add_para,
@@ -44,6 +45,15 @@ from .theme import (
 def _c(value: Any, default: RGBColor) -> RGBColor:
     """Resolve a palette token, falling back to a theme colour."""
     return color(value, default)
+
+
+def _icon_opts(el: dict[str, Any], item: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Icon mechanism overrides shared by single cards and card grids."""
+    merged: dict[str, Any] = {**el, **(item or {})}
+    graphic = str(merged.get("graphic", merged.get("icon_graphic", ""))).strip().lower() or None
+    family = str(merged.get("family", merged.get("font", DEFAULT_FAMILY))).strip().lower()
+    plate = str(merged.get("plate", "rounded")).strip().lower()
+    return {"icon_graphic": graphic, "icon_family": family, "icon_plate": plate}
 
 
 def _text(slide, el: dict[str, Any]) -> None:
@@ -91,6 +101,7 @@ def _card(slide, el: dict[str, Any]) -> None:
         title_color=_c(el.get("title_color"), DEEP_BLUE),
         valign=str(el.get("valign", "middle")),
         icon_name=str(item.get("icon", el.get("icon", ""))) or None,
+        **_icon_opts(el, item),
     )
 
 
@@ -117,6 +128,7 @@ def _card_grid(slide, el: dict[str, Any]) -> None:
             title_color=_c(el.get("title_color"), DEEP_BLUE),
             valign="middle",
             icon_name=str(item.get("icon", "")) or None,
+            **_icon_opts(el, item),
         )
 
 
@@ -264,8 +276,13 @@ def _chip(slide, el: dict[str, Any]) -> None:
 def _icon(slide, el: dict[str, Any]) -> None:
     x, y, w, h = box(el)
     size = min(w, h)
+    graphic = str(el.get("graphic", "")).strip().lower() or None
+    family = str(el.get("family", el.get("font", DEFAULT_FAMILY))).strip().lower()
+    plate = str(el.get("plate", "rounded")).strip().lower()
     icon(slide, x, y, size, str(el.get("name", el.get("icon", ""))) or None,
-         _c(el.get("color"), MID_BLUE))
+         _c(el.get("color"), MID_BLUE),
+         backplate=_c(el.get("fill"), DEEP_BLUE),
+         graphic=graphic, family=family, plate=plate)
 
 
 def _arrow_el(slide, el: dict[str, Any]) -> None:

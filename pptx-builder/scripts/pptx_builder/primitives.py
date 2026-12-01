@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+from lxml import etree
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE, PP_PLACEHOLDER
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
@@ -30,6 +31,9 @@ from .theme import (
     MID_BLUE,
     WHITE,
 )
+from . import icons as iconlib
+from .icons import DEFAULT_FAMILY
+from .svg_picture import add_svg_picture
 
 
 def fmt_run(run, size: float = 14, bold: bool = False, color: RGBColor = BLACK,
@@ -215,33 +219,124 @@ def icon_shape(name: str | None) -> MSO_SHAPE:
     return ICON_SHAPES.get(str(name).strip().lower(), DEFAULT_ICON)
 
 
+def _symbol_typeface(run, typeface: str) -> None:
+    """Pin the East-Asian and complex-script slots to the glyph font.
+
+    PowerPoint resolves a Private Use Area codepoint against the script of the
+    run, so without ``a:ea`` and ``a:cs`` a glyph can fall back to a text font
+    and draw as an empty box on another machine.
+    """
+    rPr = run._r.get_or_add_rPr()
+    for tag in ("a:ea", "a:cs"):
+        el = rPr.find(qn(tag))
+        if el is None:
+            el = etree.SubElement(rPr, qn(tag))
+        el.set("typeface", typeface)
+
+
+def _plate(slide, x: float, y: float, size: float, fill: RGBColor,
+           plate: str = "circle"):
+    shape = MSO_SHAPE.OVAL if plate == "circle" else MSO_SHAPE.ROUNDED_RECTANGLE
+    shp = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(size), Inches(size))
+    shp.fill.solid()
+    shp.fill.fore_color.rgb = fill
+    shp.line.fill.background()
+    shp.shadow.inherit = False
+    if plate != "circle":
+        try:
+            shp.adjustments[0] = 0.24
+        except Exception:
+            pass
+    return shp
+
+
+def glyph_chip(slide, x: float, y: float, size: float, concept: str,
+               family: str = DEFAULT_FAMILY, fill: RGBColor | None = DEEP_BLUE,
+               colour: RGBColor = WHITE, plate: str = "rounded",
+               glyph_scale: float = 0.52):
+    """Draw a glyph-font icon on a plate, or return ``None`` if unresolvable.
+
+    The run carries the family in ``a:latin``, ``a:ea`` and ``a:cs`` so the
+    codepoint cannot be substituted by a text font.  Callers should have
+    validated the family and the codepoint first; see ``validate.py``.
+    """
+    entry = iconlib.resolve(concept)
+    glyph = entry.glyph(family) if entry is not None else None
+    if not glyph:
+        return None
+    if fill is not None:
+        _plate(slide, x, y, size, fill, plate)
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(size), Inches(size))
+    tf = box.text_frame
+    tf.word_wrap = False
+    tf.auto_size = MSO_AUTO_SIZE.NONE
+    tf.margin_left = 0
+    tf.margin_right = 0
+    tf.margin_top = 0
+    tf.margin_bottom = 0
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    para = tf.paragraphs[0]
+    para.alignment = PP_ALIGN.CENTER
+    run = para.add_run()
+    run.text = glyph
+    font = run.font
+    font.name = iconlib.family_font(family)
+    font.size = Pt(max(8.0, size * 72.0 * glyph_scale))
+    font.color.rgb = colour
+    _symbol_typeface(run, iconlib.family_font(family))
+    return box
+
+
 def icon(slide, x: float, y: float, size: float, name: str | None = None,
          color: RGBColor = MID_BLUE, backplate: RGBColor | None = WHITE,
-         white: bool = False, pad_ratio: float = 0.06):
-    """Draw a real line-art icon on a circular backplate.
+         white: bool = False, pad_ratio: float = 0.06,
+         graphic: str | None = None, family: str = DEFAULT_FAMILY,
+         plate: str = "rounded"):
+    """Draw an icon for a concept name, choosing the best available mechanism.
 
-    Icons are images extracted from the template's icon pages (57-62), not
-    PowerPoint shapes.  Legacy glyph names still resolve through ICON_ALIASES;
-    if no template icon is found the old shape-based path is kept as a fallback
-    so older declarative decks continue to build.  ``white=True`` selects the
-    White icon variant, for use on a dark (Deep Blue) backplate.
+    ``graphic`` selects the mechanism explicitly:
+
+    - ``"svg"``  — vector asset, recoloured, embedded with a raster fallback;
+      portable to Mac and the web, needs the assets fetched once.
+    - ``"png"``  — the template's own line-art PNG (the historic behaviour).
+    - ``"glyph"`` — a Segoe Fluent Icons or Segoe MDL2 Assets character.
+    - ``None``   — template PNG when the template has one, else a glyph chip,
+      else the old ``MSO_SHAPE`` fallback, so existing decks keep building and
+      no deck silently changes appearance when SVG assets appear on disk.
     """
-    if backplate is not None:
-        plate = slide.shapes.add_shape(
-            MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(size), Inches(size)
-        )
-        plate.fill.solid()
-        plate.fill.fore_color.rgb = backplate
-        plate.line.fill.background()
-        plate.shadow.inherit = False
+    mode = str(graphic or "").strip().lower()
+    if mode in ("", "auto"):
+        mode = ""
+    if mode not in ("", "svg", "png", "glyph"):
+        mode = ""
 
-    image = _template_icon_path(name, white=white)
-    if image is not None:
-        pad = size * pad_ratio
-        return slide.shapes.add_picture(
-            str(image), Inches(x + pad), Inches(y + pad),
-            Inches(size - 2 * pad), Inches(size - 2 * pad)
-        )
+    if mode == "svg":
+        markup = iconlib.svg_markup(name, str(color))
+        if markup is not None:
+            pad = size * pad_ratio
+            if backplate is not None:
+                _plate(slide, x, y, size, backplate, "circle")
+            return add_svg_picture(slide, markup, x + pad, y + pad,
+                                   size - 2 * pad, size - 2 * pad)
+
+    if mode in ("", "png"):
+        image = _template_icon_path(name, white=white)
+        if image is not None:
+            if backplate is not None:
+                _plate(slide, x, y, size, backplate, "circle")
+            pad = size * pad_ratio
+            return slide.shapes.add_picture(
+                str(image), Inches(x + pad), Inches(y + pad),
+                Inches(size - 2 * pad), Inches(size - 2 * pad)
+            )
+
+    if mode in ("svg", "glyph"):
+        chip = glyph_chip(slide, x, y, size, name or "", family=family,
+                          fill=backplate, colour=color, plate=plate)
+        if chip is not None:
+            return chip
+        if mode == "glyph":
+            return None
 
     inset = size * 0.18 if backplate is not None else 0.0
     gs = size - 2 * inset
@@ -289,7 +384,9 @@ def card(slide, x: float, y: float, w: float, h: float, title: str,
          description: str, fill=ICE_BLUE, number: str | None = None,
          number_fill=DEEP_BLUE, title_color=DEEP_BLUE,
          valign: str = "top", icon_name: str | None = None,
-         body_color: RGBColor | None = None):
+         body_color: RGBColor | None = None,
+         icon_graphic: str | None = None, icon_family: str = DEFAULT_FAMILY,
+         icon_plate: str = "rounded"):
     """Draw a card.  ``valign='middle'`` centres the title/body block.
 
     If ``icon_name`` is given, a template icon on a contrasting circle
@@ -327,7 +424,8 @@ def card(slide, x: float, y: float, w: float, h: float, title: str,
             ic = min(0.38, max(0.32, title_size / 72 * 1.8))
             badge_y = max(y + 0.08, start + (title_h - ic) / 2)
             icon(slide, x + 0.26, badge_y, ic, icon_name, WHITE,
-                 backplate=DEEP_BLUE, white=True, pad_ratio=0.20)
+                 backplate=DEEP_BLUE, white=True, pad_ratio=0.20,
+                 graphic=icon_graphic, family=icon_family, plate=icon_plate)
             text_x = x + 0.26 + ic + 0.14
             text_w = w - (text_x - x) - 0.18
             title_y = badge_y + (ic - title_h) / 2

@@ -6,7 +6,7 @@ OpenCode skills for document-based consulting work. This repository holds plain 
 
 - **processing-raw-intake** — Use when converting raw source documents (PDF, DOCX, PPTX, XLSX) in a raw intake folder into Markdown in processed intake, especially when every detail must survive but page numbers, running headers/footers and decorative graphics must not. One Markdown per source, mirrored basename and topic, verified for completeness.
 - **setup-document-repo** — Use when setting up a new document-only repository for source documents that needs raw intake, processed Markdown copies, templates, working materials and published outputs. Creates the folder tree plus the root/topic governance files; never invents company facts to fill them.
-- **pptx-builder** — Use when turning a Markdown description into a PowerPoint deck from a .potx/.pptx template in 10 Templates/, recreating an existing deck, or using template-driven slides, card grids, kickers, chevrons, or WIP deck builds. Markdown is the source of truth; the compiler renders onto a selected template.
+- **pptx-builder** — Use when turning a Markdown description into a PowerPoint deck from a .potx/.pptx template in 10 Templates/, recreating an existing deck, or using template-driven slides, card grids, kickers, chevrons, or WIP deck builds. Markdown is the source of truth; the compiler renders onto a selected template. Icons are named by concept and resolved to the template's own line-art PNGs, an MIT-licensed Fluent SVG set (portable and recolourable), or a Segoe glyph chip — one mechanism and one glyph family per deck, enforced by `--check`.
 
 ## Deployment in OpenCode
 

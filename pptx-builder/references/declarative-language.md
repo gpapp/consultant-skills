@@ -62,14 +62,14 @@ to 1.86.
 | Type (aliases) | Purpose | Key fields |
 |---|---|---|
 | `text` / `textbox` | Single text line or short block | `text`, `box`, `size`, `bold`, `color`, `align`, `anchor`, `italic`, `line_spacing` |
-| `card` | One card | `cards` (or fields inline), `title`, `description`/`desc`, `fill`, `number`, `badge_color`, `title_color`, `icon`, `valign` |
-| `card_grid` / `cards` | Grid of cards | `cards` (list of mappings), `cols`, `gap`, `numbered`, `badge_color`, `title_color`; per-card `title`, `description`/`desc`, `icon`, `fill` |
+| `card` | One card | `cards` (or fields inline), `title`, `description`/`desc`, `fill`, `number`, `badge_color`, `title_color`, `icon`, `graphic`, `family`, `plate`, `valign` |
+| `card_grid` / `cards` | Grid of cards | `cards` (list of mappings), `cols`, `gap`, `numbered`, `badge_color`, `title_color`, `graphic`, `family`; per-card `title`, `description`/`desc`, `icon`, `fill` |
 | `chevron_with_text` / `chain` | Chevron flow with sub labels | `items` (list with `label`/`text`, `sub`/`description`/`desc`, `date`, `size`), `gap`, `chevron_height` |
 | `panel` / `panels` | Two or three rounded panels | `panels` (list) or `items`; per panel `header`, `note`, `items`, `fill`, `numbered`, `badge_color`; element-level `gap` |
 | `band` | Full-width statement band | `text`, `fill` (default `MID_BLUE`), `color` (default `WHITE`), `size`, `box` |
 | `kicker` | Bottom band above the footer | `text`; optional `box`, `fill`, `color`. Geometry optional — without it, uses the standard bottom band |
 | `chip` | Small pill label | `text`, `fill`, `color`, `size`, `bold`, `box` |
-| `icon` | Native glyph | `name` or `icon`, `color`, `box` (size = min of width/height) |
+| `icon` | One icon on an optional plate | `name` or `icon`, `graphic` (`svg`/`png`/`glyph`), `family` (`fluent`/`mdl2`), `plate` (`rounded`/`circle`), `fill` (plate), `color` (mark), `box` (size = min of width/height) |
 | `arrow` | Right arrow | `box` |
 | `footnote` | Small footnote | `text`, `has_kicker`. A `box:` is ignored; `has_kicker: true` places it at y=6.10, otherwise y=6.45 |
 | `table` | Header band plus one band per row | `columns`, `rows`, `widths`, `bar` (`column`, `max`, `color`), `highlight`, `header_fill`, `header_height`, `row_height`, `box` |
@@ -112,20 +112,44 @@ Useful shorthands: full width `[0.48, y, 12.37, h]`; left/right panels
 `[0.48, y, 6.06, h]` and `[6.78, y, 6.06, h]`; thirds
 `[0.48, y, 4.02, h]`, `[4.66, y, 4.02, h]`, `[8.85, y, 4.02, h]`.
 
-## Built-in icons
+## Icons
 
-`icon:` on a card, and `name:` on an icon element, must use one of these
-verified native glyph names (friendly aliases are resolved by the compiler):
+An icon is named by **concept**, and the compiler picks the mechanism:
 
-`CAN`, `GEAR_6`, `GEAR_9`, `FOLDED_CORNER`, `LIGHTNING_BOLT`, `CLOUD`, `HEART`,
-`STAR_5_POINT`, `SUN`, `MOON`, `SMILEY_FACE`, `NO_SYMBOL`, `PLAQUE`,
-`CIRCULAR_ARROW`, `LEFT_RIGHT_ARROW`, `UP_DOWN_ARROW`, `CHEVRON`, `PENTAGON`,
-`OVAL`, `RECTANGLE`, `ROUNDED_RECTANGLE`, `DIAMOND`, `TRAPEZOID`, `HEXAGON`,
-`DONUT`, `BLOCK_ARC`, `PIE`, `LINE_INVERSE`, `BENT_ARROW`, `CURVED_DOWN_ARROW`,
-`RIGHT_ARROW`, `DOWN_ARROW`, `UP_ARROW`, `LEFT_ARROW`.
+1. `graphic: svg` — a vector from the MIT-licensed Fluent set in
+   `assets/icons-svg/`, recoloured with the `color` token and embedded as an
+   `svgBlip` with a raster fallback. Renders on Mac and the web. Fetch the set
+   once with `scripts/fetch_fluent_icons.py`.
+2. the template's own line-art PNG, when the template ships one — the default
+   for an icon-bearing template;
+3. `graphic: glyph` — a Segoe Fluent Icons or Segoe MDL2 Assets character on a
+   plate. Windows only; both fonts are absent from Office for Mac;
+4. the legacy `MSO_SHAPE` shape, which exists so older decks still build.
 
-Friendly aliases include `database`/`data`, `process`/`gear`, `document`/`file`,
-`flash`/`bolt`, `star`, `person`/`people`, `sync`/`refresh`, `hexagon`, `funnel`.
+```yaml
+- type: icon
+  box: [1.0, 1.5, 0.5, 0.5]
+  name: shield          # concept or alias — see references/icons.md
+  graphic: svg          # svg | png | glyph; omit for the default order
+  color: WHITE          # the mark
+  fill: DEEP_BLUE       # the plate; omit fill for a bare mark
+  plate: rounded        # rounded | circle
+```
+
+Concept names include `check`, `warning`, `document`, `person`, `people`,
+`lock`, `calendar`, `settings`, `filter`, `compare`, `intake`, `release`,
+`record`, `checklist`, `playbook`, `template`, `agent`, `cycle`, `shield`,
+`value`, `persona`, `feedback`, `toolbox`, `repair`, `switch`, `devices`,
+`target`, `rocket`, `globe`, `star`, `flag`, `link` and `box`, with aliases
+such as `governance`, `control`, `risk`, `milestone` and `benefit`.
+
+**One family per deck.** `--check` fails a deck that mixes `fluent` and `mdl2`,
+because a codepoint draws a different picture in each family. It also fails an
+unknown concept, a requested SVG with no asset on disk, and a codepoint the
+installed font does not carry.
+
+Legacy `MSO_SHAPE` names (`GEAR_6`, `FOLDED_CORNER`, `CIRCULAR_ARROW`, …) still
+resolve, but only as the last resort — prefer a concept.
 
 Never reference `CYLINDER`, `DATABASE`, `COMPUTER`, `DOCUMENT`, `SEARCH`, `KEY`,
 `LOCK` or `PLUS` — they are absent from the installed python-pptx build.

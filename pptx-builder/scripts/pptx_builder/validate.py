@@ -9,6 +9,7 @@ Two modes are supported:
 from __future__ import annotations
 
 from .bases import get as get_base
+from . import icons as iconlib
 from .elements import ELEMENTS
 from .geometry import length
 from .layouts import LAYOUTS
@@ -51,7 +52,29 @@ def _soft_text(warnings: list[str], number: int, where: str, value: object,
 
 def _icon_ok(value: object) -> bool:
     key = str(value or "").strip().lower()
-    return key in ICON_SHAPES or _template_icon_path(key) is not None
+    return (key in ICON_SHAPES or _template_icon_path(key) is not None
+            or iconlib.is_concept(key) or iconlib.svg_asset(key) is not None)
+
+
+def _icon_uses(slide) -> list[tuple[str, str, str]]:
+    """Every icon reference on a slide as (concept, graphic, family)."""
+    if slide.mode != "declarative":
+        return []
+    uses: list[tuple[str, str, str]] = []
+    for el in slide.data.get("elements") or []:
+        if not isinstance(el, dict):
+            continue
+        typ = str(el.get("type", el.get("element", ""))).strip().lower()
+        items = [el, *[c for c in (el.get("cards") or []) if isinstance(c, dict)]]
+        for item in items:
+            name = item.get("icon") or (item.get("name") if typ == "icon" else None)
+            if not name:
+                continue
+            graphic = str(item.get("graphic") or el.get("graphic") or "").strip().lower()
+            family = str(item.get("family") or item.get("font") or el.get("family")
+                         or el.get("font") or iconlib.DEFAULT_FAMILY).strip().lower()
+            uses.append((str(name), graphic, family))
+    return uses
 
 
 def _validate_geometry(errors: list[str], number: int, idx: int,
@@ -256,6 +279,7 @@ def _validate_declarative(errors: list[str], warnings: list[str],
                 errors.append(f"slide {slide.number}: element {idx} icon needs name:")
             elif not _icon_ok(name):
                 errors.append(f"slide {slide.number}: element {idx} icon '{name}' is not a known icon")
+            _validate_icon_mechanism(errors, warnings, slide.number, idx, el)
         elif typ in ("card", "card_grid", "cards"):
             _validate_cards(errors, warnings, slide.number, idx, el, typ)
         elif typ in ("chevron_with_text", "chain"):
@@ -265,6 +289,81 @@ def _validate_declarative(errors: list[str], warnings: list[str],
         elif typ == "table":
             _validate_table(errors, warnings, slide.number, idx, el)
         # arrow has no required fields.
+
+
+def _validate_icon_mechanism(errors: list[str], warnings: list[str],
+                             number: int, idx: int, el: dict[str, object]) -> None:
+    """Check the mechanism attributes of an icon element."""
+    graphic = str(el.get("graphic", "")).strip().lower()
+    if graphic not in ("", "auto", "svg", "png", "glyph"):
+        errors.append(
+            f"slide {number}: element {idx} graphic '{graphic}' must be svg, png or glyph"
+        )
+        return
+    family = str(el.get("family", el.get("font", iconlib.DEFAULT_FAMILY))).strip().lower()
+    if family not in iconlib.GLYPH_FAMILY_NAMES:
+        errors.append(
+            f"slide {number}: element {idx} family '{family}' must be one of "
+            f"{', '.join(iconlib.GLYPH_FAMILY_NAMES)}"
+        )
+        family = iconlib.DEFAULT_FAMILY
+
+    concept = el.get("name", el.get("icon"))
+    if not concept:
+        return
+    if graphic == "svg":
+        if iconlib.svg_asset(concept) is None:
+            errors.append(
+                f"slide {number}: element {idx} icon '{concept}' has no SVG asset; "
+                "run scripts/fetch_fluent_icons.py, or set graphic: glyph"
+            )
+        return
+    if graphic == "glyph" and iconlib.is_concept(concept):
+        codepoint = iconlib.resolve(concept).codepoint(family)
+        if codepoint is None:
+            errors.append(
+                f"slide {number}: element {idx} concept '{concept}' has no {family} codepoint"
+            )
+            return
+        present = iconlib.has_codepoint(family, codepoint)
+        if present is False:
+            errors.append(
+                f"slide {number}: element {idx} U+{codepoint:04X} is not in "
+                f"{iconlib.family_font(family)}"
+            )
+        elif present is None:
+            warnings.append(
+                f"slide {number}: {iconlib.family_font(family)} is not installed here, "
+                f"so '{concept}' (U+{codepoint:04X}) could not be verified"
+            )
+
+
+def _validate_icon_families(errors: list[str], warnings: list[str], spec: DeckSpec) -> None:
+    """One icon family and one mechanism per deck, checked across all slides."""
+    by_family: dict[str, set[int]] = {}
+    by_graphic: dict[str, set[int]] = {}
+    for slide in spec.slides:
+        for name, graphic, family in _icon_uses(slide):
+            if graphic:
+                by_graphic.setdefault(graphic, set()).add(slide.number)
+            if graphic == "glyph":
+                by_family.setdefault(family, set()).add(slide.number)
+
+    if len(by_family) > 1:
+        detail = "; ".join(
+            f"{fam} on slides {', '.join(str(n) for n in sorted(numbers))}"
+            for fam, numbers in sorted(by_family.items())
+        )
+        errors.append(
+            f"deck mixes glyph families ({detail}); one family per deck, because a "
+            "codepoint draws differently in each"
+        )
+    if len(by_graphic) > 1:
+        warnings.append(
+            "deck mixes icon mechanisms ("
+            + ", ".join(sorted(by_graphic))
+            + "); the icons will not match visually across the deck"
+        )
 
 
 def validate(spec: DeckSpec) -> tuple[list[str], list[str]]:
@@ -281,6 +380,8 @@ def validate(spec: DeckSpec) -> tuple[list[str], list[str]]:
     modes = {slide.mode for slide in spec.slides}
     if len(modes) > 1:
         warnings.append("deck mixes legacy layout: and declarative base: slides")
+
+    _validate_icon_families(errors, warnings, spec)
 
     seen_sections: list[str] = []
     for slide in spec.slides:
