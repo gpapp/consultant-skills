@@ -1,8 +1,35 @@
 # consultant-skills
 
-OpenCode skills for document-based consulting work.
+OpenCode skills for document-based consulting work. This repository holds plain skill folders (each with a `SKILL.md`), not an OpenCode plugin.
 
 ## Skills
 
-- `processing-raw-intake` — convert raw source documents in a raw intake folder into complete, traceable Markdown copies in processed intake (PDF, DOCX, PPTX, XLSX), dropping page numbers, running headers/footers and decorative graphics while preserving all substantive content.
-- `setup-document-repo` — scaffold a new document-only repository with lifecycle folders, a root `AGENTS.md`, `tasks.md`, a processed-intake index and topic instruction files.
+- **processing-raw-intake** — Use when converting raw source documents (PDF, DOCX, PPTX, XLSX) in a raw intake folder into Markdown in processed intake, especially when every detail must survive but page numbers, running headers/footers and decorative graphics must not. One Markdown per source, mirrored basename and topic, verified for completeness.
+- **setup-document-repo** — Use when setting up a new document-only repository for source documents that needs raw intake, processed Markdown copies, templates, working materials and published outputs. Creates the folder tree plus the root/topic governance files; never invents company facts to fill them.
+
+## Deployment in OpenCode
+
+OpenCode discovers skills from a `SKILL.md` with valid YAML frontmatter (`name`, `description`). The `description` is the trigger text: it says only *when* to use the skill, beginning with `Use when...`; the native `skill` tool lists and loads skills by their bare id.
+
+Install these skills in either of two ways:
+
+- **Project skills** (recommended, shared with a workspace): copy or symlink each folder into `<project>/.opencode/skills/<skill-id>/`. OpenCode V2 gives project skills priority over personal and Superpowers skills.
+- **Personal skills** (available across your projects): copy each folder into `~/.config/opencode/skills/<skill-id>/`.
+
+No plugin config or `index.js` is needed for this repository. Restart OpenCode after adding a skill so it is discovered, then check with `use skill tool to list skills`.
+
+Tool names in the skill text follow the OpenCode V2 mapping: `read`, `write`/`edit`/`patch`, `shell`, `grep`/`glob`, `webfetch`/`websearch`, and `subagent` (with `agent: "general"`, or `"explore"` for codebase exploration). V2 has no todo tool, so plans are tracked in a markdown file.
+
+## Original skills referenced elsewhere
+
+These skills were developed and checked with the original Superpowers skills `brainstorming`, `writing-skills`, `test-driven-development`, `verification-before-completion` and `dispatching-parallel-agents`. Those originals are **not included in this repository** and must be installed separately for your OpenCode harness. On OpenCode V2 (2.0.4 or later), add to `opencode.json`:
+
+```json
+{
+  "plugins": ["superpowers@git+https://github.com/obra/superpowers.git"]
+}
+```
+
+Restart OpenCode after installing. Verify with `Tell me about your superpowers`. See the [Superpowers OpenCode install guide](https://github.com/obra/superpowers#opencode) and [full OpenCode docs](https://github.com/obra/superpowers/blob/main/docs/README.opencode.md).
+
+Skill ids here are distinct from Superpowers ids, so project skills take precedence without a name collision. `setup-document-repo` also refers to `processing-raw-intake`; that skill **is** bundled in this repository, so no separate installation is needed for it.
