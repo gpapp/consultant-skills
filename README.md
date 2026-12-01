@@ -20,7 +20,11 @@ No plugin config or `index.js` is needed for this repository. Restart OpenCode a
 
 Tool names in the skill text follow the OpenCode V2 mapping: `read`, `write`/`edit`/`patch`, `shell`, `grep`/`glob`, `webfetch`/`websearch`, and `subagent` (with `agent: "general"`, or `"explore"` for codebase exploration). V2 has no todo tool, so plans are tracked in a markdown file.
 
-## Original skills referenced elsewhere
+## Skills referenced elsewhere
+
+Neither of the two sets below is bundled here. They are installed separately, and this repository's skills are written assuming they are present.
+
+### Superpowers
 
 These skills were developed and checked with the original Superpowers skills `brainstorming`, `writing-skills`, `test-driven-development`, `verification-before-completion` and `dispatching-parallel-agents`. Those originals are **not included in this repository** and must be installed separately for your OpenCode harness. On OpenCode V2 (2.0.4 or later), add to `opencode.json`:
 
@@ -31,5 +35,29 @@ These skills were developed and checked with the original Superpowers skills `br
 ```
 
 Restart OpenCode after installing. Verify with `Tell me about your superpowers`. See the [Superpowers OpenCode install guide](https://github.com/obra/superpowers#opencode) and [full OpenCode docs](https://github.com/obra/superpowers/blob/main/docs/README.opencode.md).
+
+### Anthropic document skills
+
+`processing-raw-intake` reads PDF, DOCX, PPTX and XLSX sources, and a document repo writes Word, slide and workbook deliverables. Both jobs are done properly by the document skills published in [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills): **`docx`**, **`pdf`**, **`pptx`**, **`xlsx`**.
+
+They are referenced rather than vendored here for two reasons: they are Anthropic-licensed (each folder carries its own `LICENSE.txt` and `THIRD_PARTY_NOTICES.md` applies), and upstream keeps the parsers current — `pdfplumber`, `python-docx`, `python-pptx`, `openpyxl` — which is what makes intake extraction deterministic instead of guessed at.
+
+Clone once and copy the four folders next to this repository's skills (personal install shown; use `<project>/.opencode/skills/` for a project install):
+
+```sh
+git clone https://github.com/anthropics/skills.git
+cp -r skills/skills/docx skills/skills/pdf skills/skills/pptx skills/skills/xlsx ~/.config/opencode/skills/
+```
+
+On Windows:
+
+```powershell
+git clone https://github.com/anthropics/skills.git
+Copy-Item .\skills\skills\docx,.\skills\skills\pdf,.\skills\skills\pptx,.\skills\skills\xlsx -Destination "$env:USERPROFILE\.config\opencode\skills" -Recurse
+```
+
+Four more skills in that repository earn their place once the output matters rather than the intake: `theme-factory` and `brand-guidelines` when deliverables must carry a house style, `canvas-design` for visual artifacts, `internal-comms` for announcements and status writing. They are optional; the four document skills are not.
+
+Keep the ids exactly as published. `docx`, `pdf`, `pptx` and `xlsx` are distinct from the ids in this repository, so both sets load side by side.
 
 Skill ids here are distinct from Superpowers ids, so project skills take precedence without a name collision. `setup-document-repo` also refers to `processing-raw-intake`; that skill **is** bundled in this repository, so no separate installation is needed for it.
