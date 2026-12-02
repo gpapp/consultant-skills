@@ -116,6 +116,9 @@ def doctor():
         detail = c.get("detail", c.get("message", ""))
         typer.echo(f"[{status}] {c['name']}: {detail}")
 
+    if any(not c.get("ok") for c in checks):
+        raise typer.Exit(code=1)
+
 
 @app.command()
 def session():

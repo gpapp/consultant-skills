@@ -180,6 +180,21 @@ def _extract_citations(raw: Any, seen: set[str] | None = None) -> list[Citation]
     return results
 
 
+def _has_grounding_metadata(raw: Any) -> bool:
+    """Return True when the response carries grounding metadata."""
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            if key in ("groundingMetadata", "grounding_metadata") and value:
+                return True
+            if _has_grounding_metadata(value):
+                return True
+    elif isinstance(raw, list):
+        for item in raw:
+            if _has_grounding_metadata(item):
+                return True
+    return False
+
+
 def _query_sync(config: Config, question: str, history: list[dict] | None) -> dict[str, Any]:
     url = _ENDPOINT_TEMPLATE.format(model=config.model)
     contents = _build_contents(question, history)
@@ -248,7 +263,7 @@ def _query_sync(config: Config, question: str, history: list[dict] | None) -> di
     try:
         raw = json.loads(raw_bytes.decode("utf-8")) if raw_bytes else {}
     except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
-        return {"answer": "", "citations": [], "followups": [], "raw": {}}
+        return {"answer": "", "citations": [], "followups": [], "raw": {}, "grounded": False}
 
     if not isinstance(raw, dict):
         raw = {}
@@ -281,11 +296,13 @@ def _query_sync(config: Config, question: str, history: list[dict] | None) -> di
         raise ApiError("quota")
 
     citations = _extract_citations(raw)
+    grounded = _has_grounding_metadata(raw)
     return {
         "answer": answer,
         "citations": citations,
         "followups": followups,
         "raw": raw,
+        "grounded": grounded,
     }
 
 

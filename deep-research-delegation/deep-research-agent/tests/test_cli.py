@@ -184,3 +184,17 @@ def test_doctor_uses_patched_run_doctor():
         r = CliRunner().invoke(app, ["doctor"])
     assert r.exit_code == 0
     assert "[OK] x: d" in r.output
+
+
+def test_doctor_exits_nonzero_on_failure():
+    from unittest.mock import patch
+    from typer.testing import CliRunner
+    from deepresearch.cli import app
+
+    async def fake_run_doctor(cfg):
+        return [{"name": "x", "ok": False, "detail": "bad"}]
+
+    with patch("deepresearch.doctor.run_doctor", fake_run_doctor):
+        r = CliRunner().invoke(app, ["doctor"])
+    assert r.exit_code == 1
+    assert "[FAIL] x: bad" in r.output

@@ -37,17 +37,23 @@ async def search_once(config: Config, query: str, session=None) -> SearchResult:
     answer = ""
     citations = []
     followups = []
+    grounded = False
     if isinstance(result, dict):
         answer = result.get("answer", "")
         if not isinstance(answer, str):
             answer = "" if answer is None else str(answer)
         citations = list(result.get("citations") or [])
         followups = list(result.get("followups") or [])
+        grounded = bool(result.get("grounded"))
+
+    error = None
+    if not grounded or not ((answer or "").strip() or citations):
+        error = "no grounded answer"
 
     ai_overview = AIOverview(
         text_markdown=answer,
         citations=citations,
-        present=bool((answer or "").strip() or citations),
+        present=bool(grounded and ((answer or "").strip() or citations)),
     )
 
     await asyncio.sleep(random.uniform(config.min_delay_s, config.min_delay_s * 2))
@@ -55,4 +61,5 @@ async def search_once(config: Config, query: str, session=None) -> SearchResult:
         query=query,
         ai_overview=ai_overview,
         related_searches=followups,
+        error=error,
     )

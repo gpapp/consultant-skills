@@ -154,6 +154,33 @@ async def test_returns_exact_keys():
     resp = _mock_response(payload)
     with patch("urllib.request.urlopen", return_value=resp):
         res = await query_gemini(cfg, "q")
-    assert set(res.keys()) == {"answer", "citations", "followups", "raw"}
+    assert set(res.keys()) == {"answer", "citations", "followups", "raw", "grounded"}
     assert isinstance(res["citations"], list)
+
+
+@pytest.mark.asyncio
+async def test_grounded_true_when_grounding_metadata_present():
+    cfg = load_config(api_key="key")
+    payload = {
+        "candidates": [
+            {
+                "content": {"parts": [{"text": '{"answer":"a","citations":[],"followups":[]}'}]},
+                "groundingMetadata": {"groundingChunks": []},
+            }
+        ]
+    }
+    resp = _mock_response(payload)
+    with patch("urllib.request.urlopen", return_value=resp):
+        res = await query_gemini(cfg, "q")
+    assert res["grounded"] is True
+
+
+@pytest.mark.asyncio
+async def test_grounded_false_when_no_grounding_metadata():
+    cfg = load_config(api_key="key")
+    payload = {"candidates": [{"content": {"parts": [{"text": '{"answer":"a","citations":[],"followups":[]}'}]}}]}
+    resp = _mock_response(payload)
+    with patch("urllib.request.urlopen", return_value=resp):
+        res = await query_gemini(cfg, "q")
+    assert res["grounded"] is False
     assert all(isinstance(c, Citation) for c in res["citations"]) or True

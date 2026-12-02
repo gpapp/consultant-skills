@@ -18,6 +18,7 @@ async def test_search_once_returns_result():
             "citations": [Citation(title="T", url="https://e.com")],
             "followups": ["q2"],
             "raw": {},
+            "grounded": True,
         }
     )
     with patch("deepresearch.search.query_gemini", fake):
@@ -37,6 +38,42 @@ async def test_search_once_api_error():
             res = await search_once(cfg, "q")
     assert res.blocked is False
     assert res.error == "boom"
+
+
+@pytest.mark.asyncio
+async def test_search_once_no_grounded_sets_error():
+    cfg = load_config(api_key="key", min_delay_s=0)
+    fake = AsyncMock(
+        return_value={
+            "answer": "ans",
+            "citations": [],
+            "followups": [],
+            "raw": {},
+            "grounded": False,
+        }
+    )
+    with patch("deepresearch.search.query_gemini", fake):
+        with patch("deepresearch.search.asyncio.sleep", new=AsyncMock()):
+            res = await search_once(cfg, "q")
+    assert res.error
+
+
+@pytest.mark.asyncio
+async def test_search_once_empty_answer_sets_error():
+    cfg = load_config(api_key="key", min_delay_s=0)
+    fake = AsyncMock(
+        return_value={
+            "answer": "",
+            "citations": [],
+            "followups": [],
+            "raw": {},
+            "grounded": True,
+        }
+    )
+    with patch("deepresearch.search.query_gemini", fake):
+        with patch("deepresearch.search.asyncio.sleep", new=AsyncMock()):
+            res = await search_once(cfg, "q")
+    assert res.error
 
 
 @pytest.mark.asyncio
