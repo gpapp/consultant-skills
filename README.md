@@ -1,6 +1,13 @@
 # consultant-skills
 
-OpenCode skills for document-based consulting work. This repository holds plain skill folders (each with a `SKILL.md`), not an OpenCode plugin.
+OpenCode skills and agents for document-based consulting work. This repository holds plain files, not an OpenCode plugin.
+
+## Layout
+
+- `skills/<id>/SKILL.md` — one folder per skill, with its supporting files beside it.
+- `agents/<id>.md` — one OpenCode V2 agent definition per file.
+
+Copy the item itself into the corresponding OpenCode directory; do not copy the `skills/` or `agents/` wrapper.
 
 ## Skills
 
@@ -8,14 +15,20 @@ OpenCode skills for document-based consulting work. This repository holds plain 
 - **setup-document-repo** — Use when setting up a new document-only repository for source documents that needs raw intake, processed Markdown copies, templates, working materials and published outputs. Creates the folder tree plus the root/topic governance files; never invents company facts to fill them.
 - **pptx-builder** — Use when turning a Markdown description into a PowerPoint deck from a .potx/.pptx template in 10 Templates/, recreating an existing deck, or using template-driven slides, card grids, kickers, chevrons, or WIP deck builds. Markdown is the source of truth; the compiler renders onto a selected template. Icons are named by concept and resolved to the template's own line-art PNGs, an MIT-licensed Fluent SVG set (portable and recolourable), or a Segoe glyph chip — one mechanism and one glyph family per deck, enforced by `--check`.
 
+## Agents
+
+- **ai-mode** — A read-only OpenCode V2 subagent for grounded web research. It fans out `websearch` queries, verifies authoritative pages with `webfetch`, and returns a concise inline-cited synthesis so raw search results never clutter the parent context. The definition lives in `agents/ai-mode.md`.
+
+Copy `agents/ai-mode.md` to `~/.config/opencode/agents/ai-mode.md` (all projects) or `<project>/.opencode/agents/ai-mode.md` (one project). Then invoke `@ai-mode` in a prompt, or let the primary agent select it from its description. The definition uses V2 frontmatter: `mode: subagent` and an ordered `permissions` list; it deliberately does **not** use the deprecated V1 fields `tools`, `permission` or `temperature`.
+
 ## Deployment in OpenCode
 
 OpenCode discovers skills from a `SKILL.md` with valid YAML frontmatter (`name`, `description`). The `description` is the trigger text: it says only *when* to use the skill, beginning with `Use when...`; the native `skill` tool lists and loads skills by their bare id.
 
 Install these skills in either of two ways:
 
-- **Project skills** (recommended, shared with a workspace): copy or symlink each folder into `<project>/.opencode/skills/<skill-id>/`. OpenCode V2 gives project skills priority over personal and Superpowers skills.
-- **Personal skills** (available across your projects): copy each folder into `~/.config/opencode/skills/<skill-id>/`.
+- **Project skills** (recommended, shared with a workspace): copy or symlink each `skills/<skill-id>/` folder into `<project>/.opencode/skills/<skill-id>/`. OpenCode V2 gives project skills priority over personal and Superpowers skills.
+- **Personal skills** (available across your projects): copy each `skills/<skill-id>/` folder into `~/.config/opencode/skills/<skill-id>/`.
 
 No plugin config or `index.js` is needed for this repository. Restart OpenCode after adding a skill so it is discovered, then check with `use skill tool to list skills`.
 
