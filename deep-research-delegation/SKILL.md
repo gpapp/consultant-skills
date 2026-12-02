@@ -19,8 +19,8 @@ Do not use for one quick lookup, for general web browsing, or to produce an answ
 
 ## Before you dispatch
 
-1. Locate the CLI project: ask for its folder, or search only the current workspace (`glob("**/pyproject.toml")`, keep folders containing `src/deepresearch/`). Never scan `/`, `$HOME`, or outside the workspace.
-2. Run `/data/ocdev/.venvs/lc-security/bin/python -m deepresearch doctor` once, from that folder, and check `google-reachable`. If blocked, get a `DEEPRESEARCH_PROXY` before dispatching; do not let agents retry.
+1. Use the bundled CLI at `<this skill folder>/deep-research-agent/` (`pyproject.toml`, `src/deepresearch/`, `tests/`). If it is absent, the pack is incomplete — report that instead of guessing a path or scanning outside the workspace.
+2. Set up once with the active Python: from the bundled folder, `<python> -m pip install -e .` and `<python> -m playwright install chromium`. Resolve `<python>` to the absolute interpreter path of that environment (for example `<bundled CLI>/.venv/bin/python`) before writing briefs. Then run `<python> -m deepresearch doctor` and check `google-reachable`. If blocked, get a `DEEPRESEARCH_PROXY` before dispatching; do not let agents retry.
 3. Split the topic into independent questions. Give each a stable slug and a unique report path under the deliverable's working folder.
 4. Decide the output folder for the assembled evidence pack (in a document repo, `20 Working materials/<topic>/`).
 
@@ -28,7 +28,7 @@ Do not use for one quick lookup, for general web browsing, or to produce an answ
 
 Dispatch one `general` subagent per sub-question, all in one parallel block. No nested subagents. Each brief must contain:
 
-- absolute CLI project folder and Python command: `<venv>/bin/python -m deepresearch research "<question>" --depth <N> --max-queries <M> --out "<unique-report-path>"`;
+- absolute bundled CLI folder and Python command: `<python> -m deepresearch research "<question>" --depth <N> --max-queries <M> --out "<unique-report-path>"`, run from `<this skill folder>/deep-research-agent/`;
 - the exact question and the unique output path — no shared output file;
 - proxy env if configured, and the rule: one run only; on `/sorry/`, "unusual traffic" or CAPTCHA, keep the stub, report the block, do not retry;
 - scope all filesystem reads/searches to the CLI project and the output folder; no `find`/`grep` on `/`;
