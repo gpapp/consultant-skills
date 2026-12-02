@@ -46,7 +46,7 @@ Options:
 |---|---|
 | `--depth` | Expansion depth (default 2) |
 | `--max-queries` | Maximum queries per run (default 20) |
-| `--model` | Gemini model (default `gemini-2.5-flash`) |
+| `--model` | Gemini model (default `gemini-3.5-flash-lite`) |
 | `--out` | Output file path |
 
 Interactive session (multi-turn chat via Gemini):
@@ -73,7 +73,7 @@ If the `dr` entrypoint is not on your PATH, use
 | Variable | Default | Description |
 |---|---|---|
 | `GEMINI_API_KEY` (or `GOOGLE_API_KEY` / `GOOGLE_GENAI_API_KEY`) | (none) | Gemini API key |
-| `DEEPRESEARCH_MODEL` | `gemini-2.5-flash` | Gemini model name |
+| `DEEPRESEARCH_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
 | `DEEPRESEARCH_MAX_QUERIES` | `20` | Max queries per run |
 | `DEEPRESEARCH_DEPTH` | `2` | Expansion depth |
 | `DEEPRESEARCH_OUTPUT_DIR` | `reports` | Output directory |

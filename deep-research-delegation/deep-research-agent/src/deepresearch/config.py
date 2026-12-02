@@ -108,7 +108,7 @@ def _resolve_api_key(dotenv_values: dict[str, str]) -> str | None:
 @dataclass
 class Config:
     api_key: str | None = None
-    model: str = "gemini-2.5-flash"
+    model: str = "gemini-3.5-flash-lite"
     max_queries: int = 20
     depth: int = 2
     output_dir: Path = field(default_factory=lambda: Path("reports"))
@@ -135,7 +135,7 @@ def load_config(**overrides) -> Config:
         if model is None:
             model = dotenv_values.get("DEEPRESEARCH_MODEL")
         if model is None or str(model).strip() == "":
-            model = "gemini-2.5-flash"
+            model = "gemini-3.5-flash-lite"
         else:
             model = str(model).strip()
 

@@ -4,10 +4,16 @@ from pathlib import Path
 from deepresearch.config import Config, load_config, _load_dotenv
 
 
-def test_defaults():
+def test_defaults(monkeypatch, tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.chdir(tmp_path)
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     c = load_config()
     assert c.api_key is None
-    assert c.model == "gemini-2.5-flash"
+    assert c.model == "gemini-3.5-flash-lite"
     assert c.min_delay_s == 5.0
     assert c.max_queries == 20
     assert c.depth == 2
@@ -64,7 +70,7 @@ def test_no_key(monkeypatch, tmp_path):
 
 def test_model_default_and_override(monkeypatch):
     monkeypatch.delenv("DEEPRESEARCH_MODEL", raising=False)
-    assert load_config().model == "gemini-2.5-flash"
+    assert load_config().model == "gemini-3.5-flash-lite"
     monkeypatch.setenv("DEEPRESEARCH_MODEL", "bar")
     assert load_config().model == "bar"
     assert load_config(model="foo").model == "foo"
