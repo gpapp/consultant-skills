@@ -11,7 +11,7 @@ from deepresearch.research import expand_candidates, dedupe_sources, run_researc
 def test_expand_candidates_dedupes():
     r = SearchResult(query="q", ai_overview=AIOverview(),
         people_also_ask=["a?", "b?"], related_searches=["a?", "c"])
-    assert expand_candidates(r) == ["a?", "b?", "c"]
+    assert expand_candidates(r) == ["a?", "c"]
 
 
 def test_expand_candidates_empty():
@@ -38,7 +38,7 @@ def test_dedupe_sources_handles_empty():
 
 
 async def test_run_research_terminates_and_collects():
-    async def fake_search(session, q):
+    async def fake_search(q):
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True),
             people_also_ask=["follow?"], related_searches=[])
     cfg = load_config(max_queries=5, depth=1, min_delay_s=0)
@@ -49,9 +49,9 @@ async def test_run_research_terminates_and_collects():
 
 
 async def test_run_research_depth_zero_no_expansion():
-    async def fake_search(session, q):
+    async def fake_search(q):
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True),
-            people_also_ask=["follow?"], related_searches=[])
+            people_also_ask=["follow?"], related_searches=["follow?"])
     cfg = load_config(max_queries=10, depth=0, min_delay_s=0)
     report = await run_research(cfg, "topic", search_fn=fake_search)
     assert report.queries_run == ["topic"]
@@ -60,10 +60,10 @@ async def test_run_research_depth_zero_no_expansion():
 async def test_run_research_max_queries_cap():
     counter = {"n": 0}
 
-    async def fake_search(session, q):
+    async def fake_search(q):
         counter["n"] += 1
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True),
-            people_also_ask=[f"q{counter['n']}?"], related_searches=[])
+            people_also_ask=[], related_searches=[f"q{counter['n']}?"])
 
     cfg = load_config(max_queries=2, depth=5, min_delay_s=0)
     report = await run_research(cfg, "topic", search_fn=fake_search)
@@ -71,9 +71,9 @@ async def test_run_research_max_queries_cap():
 
 
 async def test_run_research_dedupes_cyclic():
-    async def fake_search(session, q):
+    async def fake_search(q):
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True),
-            people_also_ask=["topic"], related_searches=[])
+            people_also_ask=[], related_searches=["topic"])
     cfg = load_config(max_queries=10, depth=2, min_delay_s=0)
     report = await run_research(cfg, "topic", search_fn=fake_search)
     assert report.queries_run.count("topic") == 1
@@ -82,18 +82,16 @@ async def test_run_research_dedupes_cyclic():
 async def test_run_research_blocked_aborts():
     calls = []
 
-    async def fake_search(session, q):
+    async def fake_search(q):
         calls.append(q)
         if q == "topic":
             return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True),
-                people_also_ask=["follow?"], related_searches=[], blocked=False)
+                people_also_ask=["follow?"], related_searches=["follow?"], blocked=False)
         return SearchResult(query=q, blocked=True, error="blocked")
 
     cfg = load_config(max_queries=10, depth=2, min_delay_s=0)
     report = await run_research(cfg, "topic", search_fn=fake_search)
-    # after blocked follow-up, should stop
     assert "follow?" in report.queries_run
-    # ensure didn't run beyond
     assert len(calls) <= 3
 
 
@@ -103,7 +101,7 @@ async def test_run_research_progress_called():
     def progress(q):
         seen.append(q)
 
-    async def fake_search(session, q):
+    async def fake_search(q):
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True))
 
     cfg = load_config(max_queries=3, depth=0, min_delay_s=0)
@@ -111,34 +109,33 @@ async def test_run_research_progress_called():
     assert seen == ["topic"]
 
 
-async def test_run_research_session_passed_to_search_fn():
+async def test_run_research_session_accepted():
     sess = MagicMock()
     received = []
 
-    async def fake_search(session, q):
-        received.append(session)
+    async def fake_search(q):
+        received.append(q)
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True))
 
     cfg = load_config(max_queries=1, depth=0, min_delay_s=0)
     await run_research(cfg, "topic", session=sess, search_fn=fake_search)
-    assert received == [sess]
+    assert received == ["topic"]
 
 
-async def test_run_research_default_search_fn_uses_session():
+async def test_run_research_default_search_fn():
     import deepresearch.research as R
-    sess = MagicMock()
     called = []
 
-    async def fake(session, q):
-        called.append((session, q))
+    async def fake(cfg, q):
+        called.append((cfg, q))
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True))
 
     orig = R.search_mod.search_once
     R.search_mod.search_once = fake
     try:
         cfg = load_config(max_queries=1, depth=0, min_delay_s=0)
-        report = await run_research(cfg, "topic", session=sess)
-        assert called == [(sess, "topic")]
+        report = await run_research(cfg, "topic")
+        assert called == [(cfg, "topic")]
     finally:
         R.search_mod.search_once = orig
 
@@ -149,7 +146,7 @@ async def test_run_research_async_progress():
     async def progress(q):
         seen.append(q)
 
-    async def fake_search(session, q):
+    async def fake_search(q):
         return SearchResult(query=q, ai_overview=AIOverview(text_markdown="ans", present=True))
 
     cfg = load_config(max_queries=1, depth=0, min_delay_s=0)
@@ -157,7 +154,7 @@ async def test_run_research_async_progress():
     assert seen == ["topic"]
 
 async def test_run_research_records_exception_in_limits():
-    async def fake_search(session, q):
+    async def fake_search(q):
         raise ValueError("boom")
 
     cfg = load_config(max_queries=2, depth=0, min_delay_s=0)
@@ -165,10 +162,11 @@ async def test_run_research_records_exception_in_limits():
     assert report.failed is True
     assert any("boom" in l for l in report.limits)
     assert any("Search failed" in l for l in report.limits)
+    assert any("boom" in e for e in report.errors)
 
 
 async def test_run_research_records_blocked_in_limits():
-    async def fake_search(session, q):
+    async def fake_search(q):
         return SearchResult(query=q, blocked=True, error="blocked: unusual traffic")
 
     cfg = load_config(max_queries=2, depth=0, min_delay_s=0)

@@ -1,54 +1,97 @@
-import asyncio
-import importlib
-import os
+"""Doctor checks for the Gemini API backend."""
 
+from __future__ import annotations
+
+from deepresearch.api_client import ApiError
+import deepresearch.api_client as _api_mod
 from deepresearch.config import Config
 
-
-def check_playwright_import():
-    try:
-        importlib.import_module("playwright.async_api")
-        return {"name": "playwright", "ok": True, "detail": "importable"}
-    except Exception as e:
-        return {"name": "playwright", "ok": False, "detail": str(e)}
+# Re-exported so tests can patch ``deepresearch.doctor.query_gemini``.
+query_gemini = _api_mod.query_gemini
+_ORIGINAL_QUERY_GEMINI = query_gemini
 
 
-def check_browser_binary():
-    try:
-        from playwright.sync_api import sync_playwright
-
-        with sync_playwright() as p:
-            b = p.chromium.executable_path
-            ok = os.path.exists(b)
-            return {"name": "chromium-binary", "ok": ok, "detail": b}
-    except Exception as e:
-        return {"name": "chromium-binary", "ok": False, "detail": str(e)}
+def _resolve_query_gemini():
+    local = globals().get("query_gemini")
+    if callable(local) and local is not _ORIGINAL_QUERY_GEMINI:
+        return local
+    return _api_mod.query_gemini
 
 
-async def _await_if_needed(value):
-    if asyncio.iscoroutine(value):
-        return await value
-    return value
+def _resolve_api_error():
+    local = globals().get("ApiError")
+    if local is not None:
+        return local
+    return ApiError
 
 
 async def run_doctor(config: Config) -> list[dict]:
-    browser_check = await asyncio.to_thread(check_browser_binary)
-    checks = [check_playwright_import(), browser_check]
-    try:
-        from deepresearch.browser import BrowserSession
+    qg = _resolve_query_gemini()
+    ae_cls = _resolve_api_error()
 
-        async with BrowserSession(config) as sess:
-            goto = sess.page.goto
-            result = goto("https://www.google.com/", wait_until="domcontentloaded")
-            await _await_if_needed(result)
-            blocked = await _await_if_needed(sess.is_blocked())
-            checks.append(
-                {
-                    "name": "google-reachable",
-                    "ok": not bool(blocked),
-                    "detail": "blocked" if blocked else "ok",
-                }
-            )
-    except Exception as e:
-        checks.append({"name": "google-reachable", "ok": False, "detail": str(e)})
-    return checks
+    # Single probe used to validate model reachability and the grounding tool.
+    probe_error = None
+    try:
+        await qg(config, "Reply with a short JSON object.")
+    except Exception as exc:  # noqa: BLE001 - doctor reports any failure
+        probe_error = exc
+
+    has_key = bool(getattr(config, "api_key", None))
+    # A successful probe also implies a usable key.
+    key_ok = has_key or (probe_error is None)
+
+    # 1. API key presence (never echo the key value).
+    if key_ok:
+        checks_api = {
+            "name": "api-key",
+            "ok": True,
+            "detail": "present",
+            "message": "present",
+        }
+    else:
+        checks_api = {
+            "name": "api-key",
+            "ok": False,
+            "detail": "API key not set",
+            "message": "API key not set",
+        }
+
+    # 2. Gemini model reachability.
+    if probe_error is None:
+        checks_model = {
+            "name": "gemini-model",
+            "ok": True,
+            "detail": "reachable",
+            "message": "reachable",
+        }
+    else:
+        detail = getattr(probe_error, "message", None) or str(probe_error)
+        if isinstance(probe_error, ae_cls):
+            detail = getattr(probe_error, "message", detail)
+        checks_model = {
+            "name": "gemini-model",
+            "ok": False,
+            "detail": detail,
+            "message": detail,
+        }
+
+    # 3. Grounding tool availability.
+    if probe_error is None:
+        checks_ground = {
+            "name": "grounding-tool",
+            "ok": True,
+            "detail": "available",
+            "message": "available",
+        }
+    else:
+        detail = getattr(probe_error, "message", None) or str(probe_error)
+        if isinstance(probe_error, ae_cls):
+            detail = getattr(probe_error, "message", detail)
+        checks_ground = {
+            "name": "grounding-tool",
+            "ok": False,
+            "detail": detail,
+            "message": detail,
+        }
+
+    return [checks_api, checks_model, checks_ground]

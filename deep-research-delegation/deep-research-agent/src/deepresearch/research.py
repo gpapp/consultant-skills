@@ -35,8 +35,9 @@ def dedupe_sources(sources):
 
 
 def expand_candidates(result: SearchResult) -> list[str]:
-    cands = list(getattr(result, "people_also_ask", []) or []) + \
-        list(getattr(result, "related_searches", []) or [])
+    # Expansion candidates come from model followups (related_searches),
+    # not from browser "people also ask" scraping.
+    cands = list(getattr(result, "related_searches", []) or [])
     out = []
     for c in cands:
         if c and c not in out:
@@ -52,7 +53,7 @@ async def _maybe_await(value):
 
 async def run_research(config, topic, session=None, search_fn=None, progress=None):
     if search_fn is None:
-        search_fn = lambda s, q: search_mod.search_once(s, q)
+        search_fn = lambda q: search_mod.search_once(config, q)
 
     started = datetime.now()
     queries_run = []
@@ -84,7 +85,7 @@ async def run_research(config, topic, session=None, search_fn=None, progress=Non
 
         res = None
         try:
-            res = await search_fn(session, q)
+            res = await search_fn(q)
         except Exception as e:
             failed = True
             msg = f"Search failed for query {q!r}: {type(e).__name__}: {e}"

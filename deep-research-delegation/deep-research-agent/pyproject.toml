@@ -8,12 +8,7 @@ version = "0.1.0"
 description = "Deep research via Google web search AI (no API, no LLM)"
 requires-python = ">=3.11"
 dependencies = [
-  "playwright>=1.40",
-  "playwright-stealth>=2.0",
-  "markdownify>=0.13",
   "typer>=0.12",
-  "beautifulsoup4>=4.12",
-  "lxml>=5.0",
 ]
 
 [project.optional-dependencies]

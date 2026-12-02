@@ -1,37 +1,35 @@
 # Deep Research Agent
 
-A local, no-API deep-research CLI. It drives a real browser against Google,
-extracts Google's own AI answers (AI Overviews / AI Mode), expands the question
-iteratively using "People Also Ask" and "Related searches", and compiles a cited
-Markdown report. No API keys, no LLM, no CAPTCHA solving.
+A local deep-research CLI. It queries the Gemini API with Google's `google_search`
+grounding tool, expands the question iteratively using model-proposed follow-ups,
+and compiles a cited Markdown report.
 
 Project code lives in this folder; install and run from here.
 
 ## Install
 
-Use any Python 3.11+ environment. From this folder:
+Use the project virtualenv Python (`~/.venvs/lc-security/bin/python`).
 
 ```bash
-python -m venv .venv
-.venv/bin/python -m pip install -e .
-.venv/bin/python -m playwright install chromium
+cd "20 Working materials/Deep research agent"
+~/.venvs/lc-security/bin/python -m pip install -e .
 ```
 
 For tests/dev tools:
 
 ```bash
-.venv/bin/python -m pip install -e ".[dev]"
+~/.venvs/lc-security/bin/python -m pip install -e ".[dev]"
 ```
-
-Resolve the absolute interpreter path (`.venv/bin/python` on POSIX, `.venv\Scripts\python.exe` on Windows) and pass it to delegating agents as `<python>`.
 
 Verify the environment:
 
 ```bash
-.venv/bin/python -m deepresearch doctor
+~/.venvs/lc-security/bin/python -m deepresearch doctor
 # or, if the venv bin is on PATH:
 dr doctor
 ```
+
+No browser or Chromium binary is required.
 
 ## Usage
 
@@ -39,7 +37,7 @@ One-shot research:
 
 ```bash
 dr research "phishing detection techniques" --depth 2 --max-queries 20
-# output: reports/phishing-detection-techniques.md
+# output: reports/phishing-detection-techniques-<timestamp>.md
 ```
 
 Options:
@@ -48,97 +46,67 @@ Options:
 |---|---|
 | `--depth` | Expansion depth (default 2) |
 | `--max-queries` | Maximum queries per run (default 20) |
-| `--proxy` | Proxy URL (overrides env) |
-| `--headless` / `--no-headless` | Headless browser (default headless) |
+| `--model` | Gemini model (default `gemini-2.5-flash`) |
 | `--out` | Output file path |
-| `--locale` | Locale (default `en`) |
 
-Interactive session (keeps one browser context):
+Interactive session (multi-turn chat via Gemini):
 
 ```bash
 dr session
 ```
 
-REPL commands: `search <q>`, `follow <q>` (new query in the same browser session; does not resume Google's AI Mode thread), `export [file]`, `exit`.
+REPL commands: `search <q>`, `follow <q>`, `export [file]`, `exit`.
 
-If the `dr` entrypoint is not on your PATH, use `.venv/bin/python -m deepresearch ...`.
+If the `dr` entrypoint is not on your PATH, use
+`~/.venvs/lc-security/bin/python -m deepresearch ...`.
 
 ## Doctor
 
 `dr doctor` runs environment checks:
 
-- `playwright` — importable
-- `chromium-binary` — browser binary present
-- `google-reachable` — Google loads and is not blocked
+- `api-key` — Gemini API key present
+- `gemini-model` — model reachable
+- `grounding-tool` — `google_search` grounding tool available
 
-A blocked result (`google-reachable: FAIL`) usually means Google detected
-unusual traffic from your IP. Use a proxy (see below) or run from a
-residential IP.
-
-## Proxy
-
-Configure via CLI or environment:
-
-```bash
-dr research "topic" --proxy http://user:pass@host:port
-# or
-export DEEPRESEARCH_PROXY=http://host:port
-```
-
-Environment variables:
+## Environment variables
 
 | Variable | Default | Description |
 |---|---|---|
-| `DEEPRESEARCH_PROXY` | (none) | Proxy URL passed to Playwright |
-| `DEEPRESEARCH_LOCALE` | `en` | Browser locale |
-| `DEEPRESEARCH_HL` | `en` | Google `hl` parameter |
-| `DEEPRESEARCH_GL` | `us` | Google `gl` parameter |
-| `DEEPRESEARCH_HEADLESS` | `true` | Headless mode |
-| `DEEPRESEARCH_MIN_DELAY` | `5` | Minimum seconds between requests; actual gap is randomized up to 2× this value |
+| `GEMINI_API_KEY` (or `GOOGLE_API_KEY` / `GOOGLE_GENAI_API_KEY`) | (none) | Gemini API key |
+| `DEEPRESEARCH_MODEL` | `gemini-2.5-flash` | Gemini model name |
 | `DEEPRESEARCH_MAX_QUERIES` | `20` | Max queries per run |
 | `DEEPRESEARCH_DEPTH` | `2` | Expansion depth |
 | `DEEPRESEARCH_OUTPUT_DIR` | `reports` | Output directory |
+| `DEEPRESEARCH_MIN_DELAY` | `5` | Minimum seconds between requests |
 
 CLI options override environment values when provided.
 
-Notes:
+Configuration is loaded from `.env` files and `~/.secrets/gemini-key`:
 
-- A residential proxy is strongly recommended; datacenter IPs are frequently blocked.
-- Rate limits are conservative: each gap is randomized between `DEEPRESEARCH_MIN_DELAY` and twice that value (default 5–10s), so the cadence is not a fixed bot signature. Do not lower the minimum aggressively.
-- When a proxy is configured, the CONSENT cookie is not pre-seeded; the consent wall is
-  still auto-accepted in-browser.
+- `.env` files are searched in (lowest to highest precedence): the workspace root,
+  the parent of the current working directory, the project folder, and the current
+  working directory. Later files override earlier ones.
+- If no API key is found in the environment or `.env`, `~/.secrets/gemini-key` is
+  read (a raw key or a `KEY=VALUE` line).
 
-## Terms of Service warning
+## Terms of Service / privacy notes
 
-This tool automates a real browser against Google Search. Use it responsibly and
-in accordance with Google's Terms of Service and applicable law. It is not
-affiliated with or endorsed by Google.
+This tool uses Google's `google_search` grounding feature through the Gemini API.
+Your queries are sent to Google's Gemini service and grounded against Google
+Search results; Google's Terms of Service and data/privacy policies apply. It is
+not affiliated with or endorsed by Google.
 
+- Requires a Gemini API key; no browser automation or scraping is performed.
 - No CAPTCHA solving and no login/account automation are performed.
-- On a block (`/sorry/`, "unusual traffic", CAPTCHA), the tool stops and reports
-  the block instead of retrying aggressively.
-- Conservative defaults (rate limits, query caps) are intentional; do not use it
-  to hammer Google or to scrape at scale.
+- Be mindful of quota and rate limits; defaults are conservative.
 - You are responsible for how you use the generated reports and for compliance
-  with the sites you research.
-
-## Selector maintenance
-
-Google's DOM changes frequently. All selectors are centralized in
-`src/deepresearch/selectors.py`; update that file only when selectors drift.
-
-- Unit tests in `tests/` (extractors against saved HTML fixtures) do not need
-  network access: `.venv/bin/python -m pytest`.
-- Network-gated tests are skipped by default (`-m 'not network'`).
-- AI Overviews are optional: a query without an AI Overview is not a failure;
-  the report records available evidence (PAA, related searches, organic snippets).
-- Playwright is declared as `>=1.40` in `pyproject.toml` (not version-pinned).
+  with the sites cited.
 
 ## Troubleshooting
 
-- `chromium-binary` FAIL: run `.venv/bin/python -m playwright install chromium`.
-- Blocked by Google: set `DEEPRESEARCH_PROXY` to a residential proxy, increase
-  `DEEPRESEARCH_MIN_DELAY`, or run from a different IP.
-- Empty AI Overview: expected for some queries/locales; check `hl`/`gl`/locale.
+- `api-key` FAIL: set `GEMINI_API_KEY` or create `~/.secrets/gemini-key`.
+- `gemini-model` / `grounding-tool` FAIL: check the model name and your API
+  quota/permissions.
+- Empty answers: expected for some queries; check model name and query wording.
 - Module not found: ensure you installed with `pip install -e .` from this folder
   using the venv Python.

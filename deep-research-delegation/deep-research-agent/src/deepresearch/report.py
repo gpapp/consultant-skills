@@ -40,15 +40,24 @@ def render_report(report: ResearchReport) -> str:
         lines.append(f"- {q}")
     lines.append("")
     limits = report.limits or []
-    if limits:
+    blocked = bool(getattr(report, "blocked", False))
+    failed = bool(getattr(report, "failed", False))
+    errors = getattr(report, "errors", None) or []
+    if limits or blocked or failed or errors:
         lines.append("## Limits / notes")
+        if blocked:
+            lines.append("- Blocked: true")
+        if failed:
+            lines.append("- Failed: true")
+        for err in errors:
+            lines.append(f"- Error: {err}")
         for lim in limits:
             lines.append(f"- {lim}")
         lines.append("")
     lines.append("## Methodology")
     lines.append(
-        "Generated using Google web search AI (AI Overviews) via browser automation. "
-        "No APIs, no LLM. Evidence limited to Google's snippets and AI answers."
+        "Generated using the Gemini API with the `google_search` grounding tool. "
+        "Evidence is limited to Gemini's grounded answers and returned citations."
     )
     return "\n".join(lines)
 
