@@ -8,6 +8,12 @@ OpenCode skills for document-based consulting work. This repository holds plain 
 - **setup-document-repo** — Use when setting up a new document-only repository for source documents that needs raw intake, processed Markdown copies, templates, working materials and published outputs. Creates the folder tree plus the root/topic governance files; never invents company facts to fill them.
 - **pptx-builder** — Use when turning a Markdown description into a PowerPoint deck from a .potx/.pptx template in 10 Templates/, recreating an existing deck, or using template-driven slides, card grids, kickers, chevrons, or WIP deck builds. Markdown is the source of truth; the compiler renders onto a selected template. Icons are named by concept and resolved to the template's own line-art PNGs, an MIT-licensed Fluent SVG set (portable and recolourable), or a Segoe glyph chip — one mechanism and one glyph family per deck, enforced by `--check`.
 
+## Agents
+
+- **ai-mode** — A read-only OpenCode V2 subagent for grounded web research. It fans out `websearch` queries, verifies authoritative pages with `webfetch`, and returns a concise inline-cited synthesis so raw search results never clutter the parent context. The definition lives in `ai-mode/ai-mode.md`.
+
+Install it by copying `ai-mode/ai-mode.md` to either `~/.config/opencode/agents/ai-mode.md` (all projects) or `<project>/.opencode/agents/ai-mode.md` (one project). Then invoke `@ai-mode` in a prompt, or let the primary agent select it from its description. The definition uses V2 frontmatter: `mode: subagent` and an ordered `permissions` list; it deliberately does **not** use the deprecated V1 fields `tools`, `permission` or `temperature`.
+
 ## Deployment in OpenCode
 
 OpenCode discovers skills from a `SKILL.md` with valid YAML frontmatter (`name`, `description`). The `description` is the trigger text: it says only *when* to use the skill, beginning with `Use when...`; the native `skill` tool lists and loads skills by their bare id.
