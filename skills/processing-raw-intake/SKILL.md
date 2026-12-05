@@ -5,6 +5,8 @@ description: Use when converting raw source documents (PDF, DOCX, PPTX, XLSX) in
 
 # Processing Raw Intake
 
+> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+
 ## Overview
 
 Processed intake is the usable source of truth: one Markdown file per raw document, mirroring the raw folder's topic subfolders. Core principle: **completeness beats prettiness** — every substantive fact, figure, source attribution, table cell, and clause survives; only page numbers, boilerplate headers/footers, and meaningless decoration are dropped.

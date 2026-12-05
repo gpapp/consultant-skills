@@ -17,7 +17,7 @@ Copy the item itself into the corresponding OpenCode directory; do not copy the 
 
 ## Agents
 
-- **ai-mode** — A read-only OpenCode V2 subagent for grounded web research. It fans out `websearch` queries, verifies authoritative pages with `webfetch`, and returns a concise inline-cited synthesis so raw search results never clutter the parent context. The definition lives in `agents/ai-mode.md`.
+- **ai-mode** — A read-only OpenCode V2 subagent for Google-like grounded web research. It expands the question into targeted queries, gathers and dedupes candidate URLs, fetches primary sources first, ranks them for relevance, authority and freshness, checks gaps with at most one follow-up round, and returns an answer box, a compact ranked source table and inline citations so raw search results never clutter the parent context. The definition lives in `agents/ai-mode.md`.
 
 Copy `agents/ai-mode.md` to `~/.config/opencode/agents/ai-mode.md` (all projects) or `<project>/.opencode/agents/ai-mode.md` (one project). Then invoke `@ai-mode` in a prompt, or let the primary agent select it from its description. The definition uses V2 frontmatter: `mode: subagent` and an ordered `permissions` list; it deliberately does **not** use the deprecated V1 fields `tools`, `permission` or `temperature`.
 

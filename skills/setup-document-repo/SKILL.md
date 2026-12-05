@@ -5,6 +5,8 @@ description: Use when setting up a new document-only repository for source docum
 
 # Setup Document Repository
 
+> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+
 ## Overview
 
 A document repository needs two things before any content arrives: a predictable place for every file, and written rules that tell a later agent where the truth lives. This skill sets up both by hand — folders first, then four root/topic files from the templates below. Core principle: **the structure and the rules are the deliverable**; do not invent company facts to fill the templates.

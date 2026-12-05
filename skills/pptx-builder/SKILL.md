@@ -12,6 +12,8 @@ description: >-
 
 # PPTX Builder
 
+> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+
 Build branded PowerPoint decks by **describing them in Markdown**, then compiling
 onto a selected `.potx`/`.pptx` template. Slides are drawn fresh from the template;
 nothing is copied from an existing slide.
