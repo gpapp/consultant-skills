@@ -42,6 +42,40 @@ Each imported skill keeps its original five-section structure (When to use, The 
 
 Copy `agents/ai-mode.md` to `~/.config/opencode/agents/ai-mode.md` (all projects) or `<project>/.opencode/agents/ai-mode.md` (one project). Then invoke `@ai-mode` in a prompt, or let the primary agent select it from its description. The definition uses V2 frontmatter: `mode: subagent` and an ordered `permissions` list; it deliberately does **not** use the deprecated V1 fields `tools`, `permission` or `temperature`.
 
+## Install
+
+One installer covers Windows, macOS and Linux, and both harnesses.
+
+| Harness | Skills | Agents |
+|---|---|---|
+| OpenCode | `~/.config/opencode/skills/<id>/` | `~/.config/opencode/agent/<id>.md` |
+| Claude Code | `~/.claude/skills/<id>/` | `~/.claude/agents/<id>.md` |
+
+Requires Python 3.8 or later; the installer uses only the standard library and needs no virtual environment.
+
+```sh
+git clone https://github.com/gpapp/consultant-skills.git
+cd consultant-skills
+./install.sh                    # macOS / Linux: both harnesses
+```
+
+```powershell
+git clone https://github.com/gpapp/consultant-skills.git
+cd consultant-skills
+.\install.ps1                   # Windows: both harnesses
+```
+
+Or call the installer directly on any operating system:
+
+```sh
+python3 install.py --harness opencode     # one harness
+python3 install.py --harness claude
+python3 install.py --pull                 # update the checkout first
+python3 install.py --dry-run              # show what would change
+```
+
+The installer replaces only the skill folders and agent files whose names this pack owns; skills from other sources are left alone. Subagent front matter is converted per harness: OpenCode agents keep `mode` and `permission`, while Claude Code agents receive `name` and a `tools` list (web search and fetch only).
+
 ## Deployment in OpenCode
 
 OpenCode discovers skills from a `SKILL.md` with valid YAML frontmatter (`name`, `description`). The `description` is the trigger text: it says only *when* to use the skill, beginning with `Use when...`; the native `skill` tool lists and loads skills by their bare id.
