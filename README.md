@@ -96,3 +96,9 @@ Four more skills in that repository earn their place once the output matters rat
 Keep the ids exactly as published. `docx`, `pdf`, `pptx` and `xlsx` are distinct from the ids in this repository, so both sets load side by side.
 
 Skill ids here are distinct from Superpowers ids, so project skills take precedence without a name collision. `setup-document-repo` also refers to `processing-raw-intake`; that skill **is** bundled in this repository, so no separate installation is needed for it.
+
+## License
+
+The repository's own content is [MIT licensed](LICENSE), copyright (c) 2026 Gergely Papp.
+
+The seven imported playbooks listed under [Third-party skills](#third-party-skills) are MIT licensed by Peter O'Donnell; each of their skill folders keeps the original copyright and permission notice in its own `LICENSE` file. The Superpowers and Anthropic skills referenced above are not vendored here and keep their own upstream licenses.
