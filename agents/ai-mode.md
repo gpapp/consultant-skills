@@ -1,12 +1,16 @@
 ---
 description: Grounded Google web research subagent. Fans out searches, verifies primary sources, and returns a concise inline-cited synthesis without flooding the parent context.
 mode: subagent
-permission:
-  write: deny
-  edit: deny
-  bash: deny
-  webfetch: allow
-  websearch: allow
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: websearch
+    resource: "*"
+    effect: allow
+  - action: webfetch
+    resource: "*"
+    effect: allow
 ---
 
 > Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
