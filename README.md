@@ -87,6 +87,18 @@ The installer replaces only the skill folders and agent files whose names this p
 
 `install.py` checks and reports these at the end of every run. `--check` and `--build` need only Python and the template; rendering adds LibreOffice and Poppler.
 
+## Update
+
+Canonical local install: `~/.config/opencode/skills/<skill-id>/` (shared across OpenCode projects).
+
+``powershell
+# pull latest
+if (!(Test-Path $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack)) { git clone https://github.com/gpapp/consultant-skills.git $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack }
+git -C $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack pull --ff-only
+# reinstall
+foreach ($s in 'processing-raw-intake','setup-document-repo','pptx-builder') { Copy-Item $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack\$s $env:USERPROFILE\.config\opencode\skills\$s -Recurse -Force }
+``
+
 ## Deployment in OpenCode
 
 OpenCode discovers skills from a `SKILL.md` with valid YAML frontmatter (`name`, `description`). The `description` is the trigger text: it says only *when* to use the skill, beginning with `Use when...`; the native `skill` tool lists and loads skills by their bare id.
