@@ -25,6 +25,11 @@ sources and the real template as the input.
 
 ## Golden rules
 
+- **Engagement content guidance first.** Deck content is governed by the workspace's own
+  guidance: `AGENTS.md` at the workspace root, and any deliverable content guidance file it
+  names (for example `OWNER-DIRECTION-DELIVERABLE-CONTENT.md`). Read it before planning
+  slides and obey it. Where it conflicts with this skill's defaults, the engagement guidance
+  wins on content and this skill wins on mechanics.
 - **Never write to `99 Published materials`.** It is published output and must
   stay untouched. Generated decks are written relative to the source Markdown.
   The only file you may add under `10 Templates` is the extracted icon assets
