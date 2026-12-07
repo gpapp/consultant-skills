@@ -14,6 +14,27 @@ Copy the item itself into the corresponding OpenCode directory; do not copy the 
 - **processing-raw-intake** — Use when converting raw source documents (PDF, DOCX, PPTX, XLSX) in a raw intake folder into Markdown in processed intake, especially when every detail must survive but page numbers, running headers/footers and decorative graphics must not. One Markdown per source, mirrored basename and topic, verified for completeness.
 - **setup-document-repo** — Use when setting up a new document-only repository for source documents that needs raw intake, processed Markdown copies, templates, working materials and published outputs. Creates the folder tree plus the root/topic governance files; never invents company facts to fill them.
 - **pptx-builder** — Use when turning a Markdown description into a PowerPoint deck from a .potx/.pptx template in 10 Templates/, recreating an existing deck, or using template-driven slides, card grids, kickers, chevrons, or WIP deck builds. Markdown is the source of truth; the compiler renders onto a selected template. Icons are named by concept and resolved to the template's own line-art PNGs, an MIT-licensed Fluent SVG set (portable and recolourable), or a Segoe glyph chip — one mechanism and one glyph family per deck, enforced by `--check`.
+- **multi-threading-enterprise-deals** — Use when a technology opportunity involves a buying committee of four to six roles (for example CIO, CISO, CFO, business sponsor, procurement and IT operations) and you need to map influence and access, sequence outreach and tailor the value proposition per role over a long cycle.
+- **twelve-vector-account-expansion** — Use after a successful engagement to map horizontal, vertical, organisational, initiative and referral expansion paths and set a regular touchpoint cadence, so adjacent mandates and new economic buyers are captured systematically.
+- **linkedin-authority-system** — Use when building long-term inbound credibility as a technology advisor through a consistent posting cadence, a keyword-optimised profile and a mix of story, framework and opinion that makes frameworks on cloud, data, AI and governance findable and trusted.
+- **winning-proposal-architecture** — Use when structuring an IT strategy proposal or statement of work; it orders situation, objectives, methodology, roles, fee tiers and terms. The tiered-fee sections reflect a solo practice and need adapting to enterprise procurement.
+- **retainer-architecture** — Use when converting a one-off advisory engagement into outcome-anchored recurring monthly work, such as a fractional or virtual CIO relationship. Team-level and enterprise-procurement contexts need adapting.
+- **conceptual-agreement** — Use before writing any proposal: the alignment ritual that confirms objectives, measures of success, budget and decision authority with the economic buyer up front. Written from a solo-consultant perspective; larger firms add governance gates.
+- **industry-objection-playbook** — Use when a prospect says "you don't know our industry"; it reframes outsider pattern recognition and offers a low-risk pilot. Sales/prospect framing — useful in new-client conversations, not delivery.
+
+## Third-party skills
+
+The seven skills above are imported from [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills), a library of 20 B2B consulting playbooks distilled from 170+ courses. They are licensed under the MIT License (`Copyright (c) 2026 Peter O'Donnell`); the copyright and permission notice is retained as `LICENSE` in each skill folder. Original source files:
+
+- [multi-threading-enterprise-deals](https://github.com/peterod99/consultant-skills/blob/main/multi-threading-enterprise-deals/SKILL.md)
+- [twelve-vector-account-expansion](https://github.com/peterod99/consultant-skills/blob/main/twelve-vector-account-expansion/SKILL.md)
+- [linkedin-authority-system](https://github.com/peterod99/consultant-skills/blob/main/linkedin-authority-system/SKILL.md)
+- [winning-proposal-architecture](https://github.com/peterod99/consultant-skills/blob/main/winning-proposal-architecture/SKILL.md)
+- [retainer-architecture](https://github.com/peterod99/consultant-skills/blob/main/retainer-architecture/SKILL.md)
+- [conceptual-agreement](https://github.com/peterod99/consultant-skills/blob/main/conceptual-agreement/SKILL.md)
+- [industry-objection-playbook](https://github.com/peterod99/consultant-skills/blob/main/industry-objection-playbook/SKILL.md)
+
+Each imported skill keeps its original five-section structure (When to use, The framework, How to apply it, Common traps, Source credits) with a gpapp reference line added below the heading.
 
 ## Agents
 
