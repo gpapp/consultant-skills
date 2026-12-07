@@ -76,6 +76,19 @@ python3 install.py --dry-run              # show what would change
 
 The installer replaces only the skill folders and agent files whose names this pack owns; skills from other sources are left alone. Subagent front matter is converted per harness: OpenCode agents keep `mode` and `permission`, while Claude Code agents receive `name` and a `tools` list (web search and fetch only).
 
+### Platform requirements
+
+| Requirement | Needed for | Notes |
+|---|---|---|
+| Python 3.8+ | installer, and all deck builds | the installer uses only the standard library |
+| LibreOffice (`soffice`) | `--render` only | on macOS the app path is detected automatically |
+| Poppler (`pdftoppm`) | `--render` only | Converts the PDF to PNGs |
+| Segoe Fluent Icons / MDL2 | glyph icons only | Windows only; use SVG icons on other platforms |
+
+`install.py` checks and reports these at the end of every run. `--check` and `--build` need only Python and the template; rendering adds LibreOffice and Poppler.
+
+## Deployment in OpenCode
+
 ## Deployment in OpenCode
 
 OpenCode discovers skills from a `SKILL.md` with valid YAML frontmatter (`name`, `description`). The `description` is the trigger text: it says only *when* to use the skill, beginning with `Use when...`; the native `skill` tool lists and loads skills by their bare id.

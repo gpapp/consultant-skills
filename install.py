@@ -132,6 +132,31 @@ def install_agents(harness, spec, dry_run):
     return len(installed)
 
 
+def report_environment():
+    """Print the platform requirements and what is present on this machine."""
+    import platform
+
+    print("\nPlatform requirements")
+    print("  Python          %s (requires 3.8+)" % platform.python_version())
+
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if not soffice and sys.platform == "darwin":
+        mac_path = "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+        if os.path.exists(mac_path):
+            soffice = mac_path
+    pdftoppm = shutil.which("pdftoppm")
+
+    for label, found, note in (
+        ("LibreOffice", soffice, "needed only for --render"),
+        ("Poppler", pdftoppm, "needed only for --render"),
+    ):
+        state = "found" if found else "not found"
+        print("  %-15s %s (%s)" % (label, state, note))
+
+    print("  Glyph icons     Windows only; SVG icons work on every platform")
+    print("  Deck builds     --check and --build need only Python and the template")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Install consultant skills and agents.")
     parser.add_argument(
@@ -164,6 +189,7 @@ def main():
            total_skills, total_agents, ", ".join(harnesses))
     )
     print("Restart the harness to pick up changes.")
+    report_environment()
     return 0
 
 

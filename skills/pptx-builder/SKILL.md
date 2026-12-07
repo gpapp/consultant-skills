@@ -59,7 +59,7 @@ Put .potx or .pptx templates in 10 Templates/. In deck front matter, 	emplate: c
 |---|---|
 | Compiler (Python package) | `scripts/pptx_builder/` (this skill) |
 | Python env | `~/.venvs/BRAIN_<client>` (or active `UV_PROJECT_ENVIRONMENT`) |
-| Wrapper | `scripts/build.ps1` (this skill — sets env, `Push-Location` to script folder) |
+| Wrapper | `scripts/build.ps1` (Windows) or `scripts/build.sh` (macOS, Linux) |
 | Source templates | `10 Templates/*.potx`, `10 Templates/*.pptx` |
 | Design rules | Template guidance in `10 Templates/` (if present) |
 | Icon assets | `10 Templates/assets/icons/` (22 extracted PNGs) |
@@ -79,6 +79,14 @@ Flags: `--source`, `--template`, `--output`, `--dpi`, `--check`, `--build`,
 & "<workspace>/.agents/skills/pptx-builder/scripts/build.ps1" --source deck.md --build
 & "<workspace>/.agents/skills/pptx-builder/scripts/build.ps1" --source deck.md --render
 ```
+
+```sh
+# macOS / Linux equivalent
+"<workspace>/.agents/skills/pptx-builder/scripts/build.sh" --source deck.md --check
+"<workspace>/.agents/skills/pptx-builder/scripts/build.sh" --source deck.md --render
+```
+
+Both wrappers use `UV_PROJECT_ENVIRONMENT/bin|Scripts/python` when that variable is set, and otherwise the first `python3`/`python` on `PATH`. `--render` additionally requires LibreOffice (`soffice`) and Poppler (`pdftoppm`); `--check` and `--build` do not.
 
 `--source` is resolved against the current directory. `--template` and `--output`
 in the deck's front matter are resolved relative to the source Markdown, so a
