@@ -1,0 +1,9 @@
+# Keep line endings usable on every operating system.
+* text=auto
+
+# POSIX scripts must stay LF, or the shebang breaks on macOS and Linux.
+*.sh text eol=lf
+*.py text eol=lf
+
+# PowerShell scripts stay CRLF for Windows.
+*.ps1 text eol=crlf
