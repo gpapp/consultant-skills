@@ -95,7 +95,7 @@ python3 install.py --pull                 # update the checkout first
 python3 install.py --dry-run              # show what would change
 ```
 
-The installer replaces only the skill folders and agent files whose names this pack owns; skills from other sources are left alone. Subagent front matter is converted per harness: OpenCode agents keep `mode` and the ordered V2 `permissions` list, while Claude Code agents receive `name` and a `tools` list (web search and fetch only).
+The installer replaces only the skill folders and agent files whose names this pack owns; skills from other sources are left alone. Subagent front matter is converted per harness: OpenCode agents keep `mode` and the ordered V2 `permissions` list, while Claude Code agents receive `name` and a `tools` list restricted to `WebSearch` and `WebFetch`. Claude Code has no path-scoped write permission, so `ai-mode` runs read-only there and keeps its register in context instead of on disk — see its `Scratch` line.
 
 ### Platform requirements
 
@@ -110,15 +110,20 @@ The installer replaces only the skill folders and agent files whose names this p
 
 ## Update
 
-Canonical local install: `~/.config/opencode/skills/<skill-id>/` (shared across OpenCode projects).
+Pull the checkout and reinstall. The installer refreshes both skills and agents, so a pack update also replaces `ai-mode`:
 
-``powershell
-# pull latest
-if (!(Test-Path $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack)) { git clone https://github.com/gpapp/consultant-skills.git $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack }
-git -C $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack pull --ff-only
-# reinstall
-foreach ($s in 'processing-raw-intake','setup-document-repo','pptx-builder') { Copy-Item $env:LOCALAPPDATA\Temp\opencode\consultant-skills-pack\$s $env:USERPROFILE\.config\opencode\skills\$s -Recurse -Force }
-``
+```sh
+git -C consultant-skills pull --ff-only
+python3 install.py --pull          # or: ./install.sh --pull
+```
+
+`--pull` fetches first, then installs; `--dry-run` shows what would change without touching anything. Run it from the checkout, or point `git -C` at wherever you cloned it.
+
+Restart OpenCode afterwards so it re-reads the agent definitions. If you enabled `experimental.allowSubAgents` for `ai-mode`, restart the background service too:
+
+```sh
+opencode service restart
+```
 
 ## Deployment in OpenCode
 

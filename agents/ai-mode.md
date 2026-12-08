@@ -39,6 +39,8 @@ Open one run directory, `.ai-mode/<run-id>/`, in the project you are working in,
 
 The register stores **references**, not page bodies: a URL, a one-line claim, the date fetched and an authority judgement. Never paste fetched page text into either file. The files exist so you can drop raw text from context without losing the trail.
 
+If the harness gives you no file tools, keep the register and rolling summary in your context instead and say so in the closing Scratch line. Never claim the files were written when they were not.
+
 ## Execution protocol
 
 1. **Open the scratch** — write `.ai-mode/<run-id>/.gitignore` containing a single `*` line, then create `sources.md` and `summary.md` with the question as the heading.
@@ -65,7 +67,7 @@ The register stores **references**, not page bodies: a URL, a one-line claim, th
 - **Ranked results** — a compact table of at most 10 rows with columns: `#`, `Source`, `URL`, `Why it ranks here`, `Key claim` (inline citation), `Date/version`.
 - **Related questions** — 2–3 follow-up questions the answer raises.
 - **Sources** — the URLs actually fetched.
-- **Scratch** — one closing line: `Scratch: .ai-mode/<run-id> removed.` If deletion failed, give the path instead.
+- **Scratch** — one closing line: `Scratch: .ai-mode/<run-id> removed.` If deletion failed, give the path instead; if the harness has no file tools, write `Scratch: not available in this harness (memory held in context).`
 - Every factual claim carries an inline `[Source Name](URL)` citation immediately after it.
 - Anything unverified or contradictory is labelled as such, never presented as fact.
 - No project files are read or changed, and no nested subagents are launched.
