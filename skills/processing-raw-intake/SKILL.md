@@ -33,7 +33,7 @@ Graphics: render pages (`pdfimages -list`, `pdftoppm`) and inspect. Represent a 
 
 1. Inventory raw files and the processed topic folders. Mirror the source basename so the pair is traceable; do not invent a friendlier name.
 2. Extract in document order. For DOCX, iterate `word/document.xml` body children; join all `<w:t>` inside a paragraph (Word fragments runs); emit each table row as `| cell | cell |`, joining internal cell paragraphs with `<br>`. Use Python `zipfile`, never `unzip`, for untrusted files.
-3. Write one MD per source under `01 Processed intake/<topic>/`. Preserve the source language, table structure, numbered steps, and exact figures/attributions. Preserve source typos and contradictions; do not silently harmonize documents against each other.
+3. Write one MD per source under `01 Processed intake/<NN> <topic>/`, reusing the topic folder's existing name and prefix. Create that folder only when the first source for the topic is processed. Preserve the source language, table structure, numbered steps, and exact figures/attributions. Preserve source typos and contradictions; do not silently harmonize documents against each other.
 4. Verify before claiming done: for DOCX, check every source paragraph/cell appears in the MD; for PDFs, check token coverage after excluding header/footer lines. Report the counts and fix gaps.
 
 Worked example — a two-column Word cell becomes:

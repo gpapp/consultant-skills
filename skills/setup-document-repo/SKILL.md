@@ -15,7 +15,7 @@ A document repository needs two things before any content arrives: a predictable
 
 - Starting a new repository that holds source documents and derived documents rather than code.
 - Reorganising an existing document workspace that has drifted into ad-hoc folders.
-- Onboarding a new topic into an already-structured repository (create its subfolders and `INSTRUCTIONS.md`, leave the rest alone).
+- Onboarding a new topic into an already-structured repository (give it the next number, create only the folders it needs now, and add its `INSTRUCTIONS.md`).
 
 Do not use for a code repository, or for day-to-day work inside an existing document repository.
 
@@ -24,7 +24,7 @@ Do not use for a code repository, or for day-to-day work inside an existing docu
 Ask only for what changes the output:
 
 1. Target path (absolute or relative).
-2. Topic names — one per major workstream.
+2. Topic names — one per major workstream, in the order they should be numbered.
 3. Program/project identifier and contact email, if the domain has them. If not supplied, keep the `{{...}}` placeholder or set it to `TBD`; **never invent them**.
 4. Python environment for document work, if known. Otherwise keep the placeholder.
 
@@ -44,7 +44,11 @@ Record any placeholder you leave in the final report so the owner can fill it in
    91 Published processed/
    ```
 
-   Create **every topic as a subfolder of every one of the seven**, even if some will be empty at first. Do not create `README.md` files in the lifecycle folders — the root `AGENTS.md` is the single onboarding guide.
+   Number every topic with a two-digit prefix in creation order — `00`, `01`, up to `99` — and carry that prefix wherever the topic appears, so the same topic sorts consistently at every stage. Assign numbers in the order the topics were supplied, give a new topic the next free number, and never renumber an existing topic: links and citations depend on the name staying put. Repositories that already exist keep their current names; apply numbering to new topics only.
+
+   Create a topic subfolder **only in the lifecycle stage where it is needed now**, never the full cross-product in advance. `20 Working materials/<NN> <topic>/` is created for each topic because it holds the `INSTRUCTIONS.md`; the other stages get their topic folder when the first file for that topic lands there — `00 Raw intake/<NN> <topic>/` when raw sources arrive, `01 Processed intake/<NN> <topic>/` when those sources are processed, and `10`, `30`, `90`, `91` on first use. An empty folder is a claim about work that does not exist yet. Deeper task folders created inside a topic follow the same `NN` creation-order prefix.
+
+   Do not create `README.md` files in the lifecycle folders — the root `AGENTS.md` is the single onboarding guide.
 
 2. **Write root `AGENTS.md`** from the template below. Keep every heading, in the given order, and keep the rules verbatim; replace only the `{{...}}` placeholders with collected values. Do not add a file map — `01 Processed intake/00_index.md` is the contents list.
 
@@ -52,15 +56,17 @@ Record any placeholder you leave in the final report so the owner can fill it in
 
 4. **Write `01 Processed intake/00_index.md`** from the template below, with one section per topic.
 
-5. **Write `20 Working materials/<topic>/INSTRUCTIONS.md`** for each topic from the stub below. Leave topic-specific conventions to be added later by the people who know that topic; do not manufacture them.
+5. **Write `20 Working materials/<NN> <topic>/INSTRUCTIONS.md`** for each topic from the stub below. Leave topic-specific conventions to be added later by the people who know that topic; do not manufacture them.
 
 6. **Verify before reporting done:**
-   - all seven folders exist, each containing every topic subfolder;
+   - all seven lifecycle folders exist;
+   - topic numbers are unique, run from `00` in creation order, and are identical across every stage;
+   - no empty topic folder exists — every topic folder that was created holds at least one file;
    - no stray `README.md` in the lifecycle folders;
    - `AGENTS.md` contains all headings: What this repo is, Folder layout, Parallel work, Workstream instructions, Plans and tasks, Read before you write, Conventions to preserve, Operational gotchas, Document tooling;
    - `tasks.md` contains exactly the three section headings;
    - the index references every topic and notes the one-source-one-file rule;
-   - an `INSTRUCTIONS.md` exists in each `20 Working materials/<topic>/`;
+   - an `INSTRUCTIONS.md` exists in each `20 Working materials/<NN> <topic>/`;
    - no invented identifier, contact, tool path or company fact — unresolved values are visibly placeholders.
 
 Report the created tree and any placeholders left for the owner.
@@ -80,7 +86,7 @@ Document-only repository for **{{REPO_NAME}}** ({{ONE_LINE_PURPOSE}}). Raw sourc
 
 ## Folder layout
 
-Seven numbered lifecycle folders, organised by topic: {{TOPIC_LIST}} (not every folder has every topic yet). `00 Raw intake` = unprocessed inbox; `01 Processed intake` = cleaned source ready for use, indexed in `01 Processed intake/00_index.md`; `10 Templates`; `20 Working materials`; `30 Completed` = finished but not published; `90 Published raw` = published originals; `91 Published processed` = published exports. Each new major task should become a topic folder under all seven.
+Seven numbered lifecycle folders, organised by topic: {{TOPIC_LIST}} (not every folder has every topic yet). `00 Raw intake` = unprocessed inbox; `01 Processed intake` = cleaned source ready for use, indexed in `01 Processed intake/00_index.md`; `10 Templates`; `20 Working materials`; `30 Completed` = finished but not published; `90 Published raw` = published originals; `91 Published processed` = published exports. Each new major task becomes a topic folder with the next free two-digit prefix, created only in the lifecycle stages it needs; the same number follows it everywhere and an existing topic is never renumbered.
 
 ## Parallel work
 
@@ -90,7 +96,7 @@ The coordinating session keeps the decisions, naming, indexing and final assembl
 
 ## Workstream instructions
 
-Folder-specific working instructions live in the workstream folder, not here. Before touching a topic, read `20 Working materials/<topic>/INSTRUCTIONS.md` — currently {{TOPIC_LIST}}.
+Folder-specific working instructions live in the workstream folder, not here. Before touching a topic, read `20 Working materials/<NN> <topic>/INSTRUCTIONS.md` — currently {{TOPIC_LIST}}.
 
 ## Plans and tasks
 
@@ -104,17 +110,17 @@ Do not delete completed items; move them to Done with the date and the artefact 
 
 ## Read before you write
 
-Start with `tasks.md`, then `01 Processed intake/00_index.md` to see which processed sources exist, then the relevant topic in `01 Processed intake/` and that topic's `20 Working materials/<topic>/` folder and its `INSTRUCTIONS.md`.
+Start with `tasks.md`, then `01 Processed intake/00_index.md` to see which processed sources exist, then the relevant topic in `01 Processed intake/` and that topic's `20 Working materials/<NN> <topic>/` folder and its `INSTRUCTIONS.md`.
 
 Never edit the source files in `00 Raw intake/`. They are the immutable record; if a source is wrong or superseded, add a note in the processed copy, not the original. The mem-mcp diary is likewise read-only — do not rewrite meeting entries there.
 
-Processed intake is the working source. Cite and quote from `01 Processed intake/<topic>/*.md`, not from the raw Office files, because the Markdown is what the rest of the workspace links to. Add new sources through the intake route with the `processing-raw-intake` skill, mirroring the source basename and topic folder.
+Processed intake is the working source. Cite and quote from `01 Processed intake/<NN> <topic>/*.md`, not from the raw Office files, because the Markdown is what the rest of the workspace links to. Add new sources through the intake route with the `processing-raw-intake` skill, mirroring the source basename and topic folder.
 
 One source, one processed file: each raw document gets its own Markdown copy with the same basename under the matching topic in `01 Processed intake/`. Do not merge several sources into one file.
 
-Templates are read-only. Copy a template into `20 Working materials/<topic>/` before building. Never edit `10 Templates/` files in place; propose a new version alongside instead.
+Templates are read-only. Copy a template into `20 Working materials/<NN> <topic>/` before building. Never edit `10 Templates/` files in place; propose a new version alongside instead.
 
-Deliverable work lives under `20 Working materials/<topic>/`, not the repository root. Keep the built artefacts, the content Markdown and the build notes in the same folder so one folder explains itself; finished exports may be placed under `30 Completed/<topic>/`.
+Deliverable work lives under `20 Working materials/<NN> <topic>/`, not the repository root. Keep the built artefacts, the content Markdown and the build notes in the same folder so one folder explains itself; finished exports may be placed under `30 Completed/<NN> <topic>/`.
 
 ## Conventions to preserve
 
@@ -161,13 +167,13 @@ Current plans and work items live here. Long-standing project rules stay in `AGE
 
 Entry point for processed sources. One raw document → one Markdown copy with the same basename, under the matching topic. Cite these files, not the raw originals. Update this index whenever a processed Markdown is added, removed or renamed.
 
-## <Topic 1>
+## <NN> <Topic 1>
 
-- `<basename>.md` — source: `00 Raw intake/<Topic 1>/<same basename>.<ext>` — one-line description of contents.
+- `<basename>.md` — source: `00 Raw intake/<NN> <Topic 1>/<same basename>.<ext>` — one-line description of contents.
 
-## <Topic 2>
+## <NN> <Topic 2>
 
-- `<basename>.md` — source: `00 Raw intake/<Topic 2>/<same basename>.<ext>` — one-line description of contents.
+- `<basename>.md` — source: `00 Raw intake/<NN> <Topic 2>/<same basename>.<ext>` — one-line description of contents.
 
 ## Conventions
 
@@ -177,7 +183,7 @@ Entry point for processed sources. One raw document → one Markdown copy with t
 Last updated: YYYY-MM-DD
 ```
 
-### `20 Working materials/<topic>/INSTRUCTIONS.md`
+### `20 Working materials/<NN> <topic>/INSTRUCTIONS.md`
 
 ```markdown
 # <Topic> — working instructions
@@ -192,7 +198,9 @@ Add only conventions specific to this topic here. Project-wide, long-standing in
 - **Creating README.md in every lifecycle folder** — the root `AGENTS.md` is the onboarding guide; extra READMEs split the rules.
 - **Collapsing or renaming AGENTS.md sections** — the four governance sections and the read-order are what later agents rely on.
 - **Inventing identifiers, contacts or tool paths** — leave a visible placeholder instead.
-- **Skipping topic subfolders in some lifecycle stages** — an empty folder is safer than an ambiguous location.
+- **Pre-creating a topic folder in every lifecycle stage** — an empty folder is a claim about work that does not exist; create it when the first file lands there.
+- **Renumbering or reusing a topic number** — numbers are assigned once, in creation order; a new topic takes the next free number so old links and citations keep resolving.
+- **Numbering only one stage** — the prefix belongs to the topic, so it must be the same in `00`, `01`, `20`, `30`, `90` and `91`.
 - **Putting task lists in AGENTS.md or folder READMEs** — `tasks.md` is the single plan of record.
 - **Adding a file map to AGENTS.md** — the index and the read-order already say where things are; file maps go stale.
 - **Filling topic INSTRUCTIONS.md with invented conventions** — an empty stub is honest; real rules get added when the topic is worked on.
