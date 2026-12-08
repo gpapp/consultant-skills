@@ -38,9 +38,30 @@ Each imported skill keeps its original five-section structure (When to use, The 
 
 ## Agents
 
-- **ai-mode** — A read-only OpenCode V2 subagent for Google-like grounded web research. It expands the question into targeted queries, gathers and dedupes candidate URLs, fetches primary sources first, ranks them for relevance, authority and freshness, checks gaps with at most one follow-up round, and returns an answer box, a compact ranked source table and inline citations so raw search results never clutter the parent context. The definition lives in `agents/ai-mode.md`.
+- **ai-mode** — An OpenCode V2 subagent for Google-like grounded web research. It expands the question into targeted queries, gathers and dedupes candidate URLs, fetches primary sources first, ranks them for relevance, authority and freshness, checks gaps with at most one follow-up round, and returns an answer box, a compact ranked source table and inline citations so raw search results never clutter the parent context. It keeps a scratch source register and rolling summary under `.ai-mode/` in the project and deletes them before returning. The definition lives in `agents/ai-mode.md`.
 
 Copy `agents/ai-mode.md` to `~/.config/opencode/agents/ai-mode.md` (all projects) or `<project>/.opencode/agents/ai-mode.md` (one project). Then invoke `@ai-mode` in a prompt, or let the primary agent select it from its description. The definition uses V2 frontmatter: `mode: subagent` and an ordered `permissions` list; it deliberately does **not** use the deprecated V1 fields `tools`, `permission` or `temperature`.
+
+### ai-mode scratch memory
+
+The agent writes only inside `.ai-mode/<run-id>/` in the project it runs in: `sources.md` (the source register — one row per source with URL, date fetched, authority, status and a one-line claim) and `summary.md` (a rolling summary, rewritten per research block, every bullet carrying the `[S#]` ids it rests on). It stores references, never page bodies, so raw text can leave the context without losing the trail. Its first write is `.ai-mode/.gitignore` containing `*`, so an interrupted run cannot be committed; adding `.ai-mode/` to the project `.gitignore` is a sensible second line of defence. The run directory is deleted before the agent answers.
+
+Permissions stay locked down: everything is denied except `websearch`, `webfetch`, reading and editing `.ai-mode/*`, and the two shell commands needed for cleanup (`rm -rf .ai-mode/*`, `rmdir .ai-mode`). V2 has no delete tool, which is why cleanup is a narrow shell allow rather than a general one.
+
+### ai-mode and context compression
+
+When a research block closes, the agent folds its findings into `summary.md` and calls the DCP `compress` tool on that block so the raw search results and pages leave its context. DCP does not expose `compress` to subagents by default; enable it in `~/.config/opencode/dcp.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://raw.githubusercontent.com/Opencode-DCP/opencode-dynamic-context-pruning/master/dcp.schema.json",
+  "experimental": {
+    "allowSubAgents": true
+  }
+}
+```
+
+The two scratch files are the primary memory, so the agent works without this setting — the rolling summary is what it answers from either way, and `compress` only reclaims context sooner. Keep `compress.permission` at its default `allow`; setting it to `deny` removes the tool entirely.
 
 ## Install
 
@@ -48,7 +69,7 @@ One installer covers Windows, macOS and Linux, and both harnesses.
 
 | Harness | Skills | Agents |
 |---|---|---|
-| OpenCode | `~/.config/opencode/skills/<id>/` | `~/.config/opencode/agent/<id>.md` |
+| OpenCode | `~/.config/opencode/skills/<id>/` | `~/.config/opencode/agents/<id>.md` |
 | Claude Code | `~/.claude/skills/<id>/` | `~/.claude/agents/<id>.md` |
 
 Requires Python 3.8 or later; the installer uses only the standard library and needs no virtual environment.

@@ -12,7 +12,7 @@ Usage:
     python3 install.py --dry-run
 
 Personal install locations:
-    OpenCode    ~/.config/opencode/skills/<id>/ , ~/.config/opencode/agent/<id>.md
+    OpenCode    ~/.config/opencode/skills/<id>/ , ~/.config/opencode/agents/<id>.md
     Claude Code ~/.claude/skills/<id>/          , ~/.claude/agents/<id>.md
 
 Existing skills and agents from other sources are left untouched. Only folders
@@ -33,7 +33,7 @@ REPO = Path(__file__).resolve().parent
 TARGETS = {
     "opencode": {
         "skills": HOME / ".config" / "opencode" / "skills",
-        "agents": HOME / ".config" / "opencode" / "agent",
+        "agents": HOME / ".config" / "opencode" / "agents",
         "agent_style": "opencode",
     },
     "claude": {
