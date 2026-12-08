@@ -49,7 +49,7 @@ WHITE_SETS = {
     "A": "ppt/slides/slide61.xml",
     "B": "ppt/slides/slide62.xml",
 }
-TEMPLATE_NAME = "<template>.potx"
+TEMPLATE_NAME = "template.potx"  # the template filename in 10 Templates/
 
 
 def find_workspace_root(start: Path) -> Path:
