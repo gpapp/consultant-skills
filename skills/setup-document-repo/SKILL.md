@@ -15,7 +15,7 @@ A document repository needs two things before any content arrives: a predictable
 
 - Starting a new repository that holds source documents and derived documents rather than code.
 - Reorganising an existing document workspace that has drifted into ad-hoc folders.
-- Onboarding a new topic into an already-structured repository (give it the next number, create only the folders it needs now, and add its `INSTRUCTIONS.md`).
+- Onboarding a new topic into an already-structured repository (give it the next number, create only the folders it needs now, and add its working-file pair).
 
 Do not use for a code repository, or for day-to-day work inside an existing document repository.
 
@@ -46,7 +46,7 @@ Record any placeholder you leave in the final report so the owner can fill it in
 
    Number every topic with a two-digit prefix in creation order — `00`, `01`, up to `99` — and carry that prefix wherever the topic appears, so the same topic sorts consistently at every stage. Assign numbers in the order the topics were supplied, give a new topic the next free number, and never renumber an existing topic: links and citations depend on the name staying put. Repositories that already exist keep their current names; apply numbering to new topics only.
 
-   Create a topic subfolder **only in the lifecycle stage where it is needed now**, never the full cross-product in advance. `20 Working materials/<NN> <topic>/` is created for each topic because it holds the `INSTRUCTIONS.md`; the other stages get their topic folder when the first file for that topic lands there — `00 Raw intake/<NN> <topic>/` when raw sources arrive, `01 Processed intake/<NN> <topic>/` when those sources are processed, and `10`, `30`, `90`, `91` on first use. An empty folder is a claim about work that does not exist yet. Deeper task folders created inside a topic follow the same `NN` creation-order prefix.
+   Create a topic subfolder **only in the lifecycle stage where it is needed now**, never the full cross-product in advance. `20 Working materials/<NN> <topic>/` is created for each topic because it holds the working-file pair; the other stages get their topic folder when the first file for that topic lands there — `00 Raw intake/<NN> <topic>/` when raw sources arrive, `01 Processed intake/<NN> <topic>/` when those sources are processed, and `10`, `30`, `90`, `91` on first use. An empty folder is a claim about work that does not exist yet. Deeper task folders created inside a topic follow the same `NN` creation-order prefix.
 
    Do not create `README.md` files in the lifecycle folders — the root `AGENTS.md` is the single onboarding guide.
 
@@ -56,7 +56,7 @@ Record any placeholder you leave in the final report so the owner can fill it in
 
 4. **Write `01 Processed intake/00_index.md`** from the template below, with one section per topic.
 
-5. **Write `20 Working materials/<NN> <topic>/INSTRUCTIONS.md`** for each topic from the stub below. Leave topic-specific conventions to be added later by the people who know that topic; do not manufacture them.
+5. **Write the topic's two working files** in `20 Working materials/<NN> <topic>/`, from the templates below: `WORKING_INSTRUCTIONS.md` for conventions specific to that topic, and `WORKING_MEMORY.md` for the research it has accumulated. Leave both thin at first — an honest stub beats invented content — and let them fill as the topic is worked.
 
 6. **Verify before reporting done:**
    - all seven lifecycle folders exist;
@@ -66,7 +66,7 @@ Record any placeholder you leave in the final report so the owner can fill it in
    - `AGENTS.md` contains all headings: What this repo is, Folder layout, Parallel work, Workstream instructions, Plans and tasks, Read before you write, Conventions to preserve, Operational gotchas, Document tooling;
    - `tasks.md` contains exactly the three section headings;
    - the index references every topic and notes the one-source-one-file rule;
-   - an `INSTRUCTIONS.md` exists in each `20 Working materials/<NN> <topic>/`;
+   - both `WORKING_INSTRUCTIONS.md` and `WORKING_MEMORY.md` exist in each `20 Working materials/<NN> <topic>/`;
    - no invented identifier, contact, tool path or company fact — unresolved values are visibly placeholders.
 
 Report the created tree and any placeholders left for the owner.
@@ -96,7 +96,7 @@ The coordinating session keeps the decisions, naming, indexing and final assembl
 
 ## Workstream instructions
 
-Folder-specific working instructions live in the workstream folder, not here. Before touching a topic, read `20 Working materials/<NN> <topic>/INSTRUCTIONS.md` — currently {{TOPIC_LIST}}.
+Folder-specific working instructions live in the workstream folder, not here. Every topic folder holds a pair: `WORKING_INSTRUCTIONS.md` for that topic's conventions, `WORKING_MEMORY.md` for what the topic has established and the sources it rests on. Before touching a topic, read both — currently {{TOPIC_LIST}}.
 
 ## Plans and tasks
 
@@ -110,7 +110,7 @@ Do not delete completed items; move them to Done with the date and the artefact 
 
 ## Read before you write
 
-Start with `tasks.md`, then `01 Processed intake/00_index.md` to see which processed sources exist, then the relevant topic in `01 Processed intake/` and that topic's `20 Working materials/<NN> <topic>/` folder and its `INSTRUCTIONS.md`.
+Start with `tasks.md`, then `01 Processed intake/00_index.md` to see which processed sources exist, then the relevant topic in `01 Processed intake/` and that topic's `20 Working materials/<NN> <topic>/` folder — `WORKING_INSTRUCTIONS.md` first, then `WORKING_MEMORY.md`.
 
 Never edit the source files in `00 Raw intake/`. They are the immutable record; if a source is wrong or superseded, add a note in the processed copy, not the original. The mem-mcp diary is likewise read-only — do not rewrite meeting entries there.
 
@@ -183,7 +183,7 @@ Entry point for processed sources. One raw document → one Markdown copy with t
 Last updated: YYYY-MM-DD
 ```
 
-### `20 Working materials/<NN> <topic>/INSTRUCTIONS.md`
+### `20 Working materials/<NN> <topic>/WORKING_INSTRUCTIONS.md`
 
 ```markdown
 # <Topic> — working instructions
@@ -191,6 +191,32 @@ Last updated: YYYY-MM-DD
 Add only conventions specific to this topic here. Project-wide, long-standing instructions stay in the root `AGENTS.md`.
 
 - <topic-specific rule, when one is known>
+```
+
+### `20 Working materials/<NN> <topic>/WORKING_MEMORY.md`
+
+```markdown
+# <Topic> — working memory
+
+What this topic has established, and the source each item rests on. Do not restate project-wide rules here — they live in the root `AGENTS.md`. Keep it short and honest: an empty section beats an invented entry.
+
+## Established
+
+- <fact, decision or finding> — source: `01 Processed intake/<NN> <topic>/<basename>.md`
+- <fact, decision or finding> — source: <named external source>, <URL>
+
+## Open questions
+
+- <question still unresolved, and what would resolve it>
+
+## Sources
+
+- `01 Processed intake/<NN> <topic>/<basename>.md`
+- <named external source> — <URL>
+
+Superseded entries are removed rather than kept as a log. This is working memory, not a task list: the plan of record is `tasks.md` at the repository root.
+
+Last updated: YYYY-MM-DD
 ```
 
 ## Common mistakes
@@ -203,4 +229,5 @@ Add only conventions specific to this topic here. Project-wide, long-standing in
 - **Numbering only one stage** — the prefix belongs to the topic, so it must be the same in `00`, `01`, `20`, `30`, `90` and `91`.
 - **Putting task lists in AGENTS.md or folder READMEs** — `tasks.md` is the single plan of record.
 - **Adding a file map to AGENTS.md** — the index and the read-order already say where things are; file maps go stale.
-- **Filling topic INSTRUCTIONS.md with invented conventions** — an empty stub is honest; real rules get added when the topic is worked on.
+- **Filling topic WORKING_INSTRUCTIONS.md with invented conventions** — an empty stub is honest; real rules get added when the topic is worked on.
+- **Using WORKING_MEMORY.md as a second task list or a source-less scratchpad** — every entry carries the source it rests on, and `tasks.md` stays the plan of record.
