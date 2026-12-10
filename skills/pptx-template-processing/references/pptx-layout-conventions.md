@@ -103,6 +103,7 @@ Icons buy **recognition speed**, not decoration. Place them so the eye lands on 
 |---|---|---|
 | Inline with text / small card | 0.25–0.45 in | the common case |
 | Diagram node, card header | 0.4–0.7 in | one per card, same size |
+| Feature card (icon left, § below) | 0.65–0.9 in | 1–3 cards per slide only |
 | Hero / single statement | 0.8–1.2 in | one per slide at most |
 
 Every icon in a row or grid is **exactly the same size**, even when their artwork has different ink coverage.
@@ -113,6 +114,20 @@ Every icon in a row or grid is **exactly the same size**, even when their artwor
 - In a card: equal inset from the card's left and top edges, and the same inset in every card.
 - Icon and label sit on a shared baseline or optical centre — pick one and repeat it.
 - Keep the artwork's own padding; never crop to the ink to make icons look bigger.
+
+**Circled icons.** Where a card or statement carries an icon, put the icon inside a circle — it reads as a deliberate mark rather than a stray picture, and the ring gives the glyph breathing room. Draw the circle first and centre the icon on it, keeping the icon's own padding: the circle is a margin around the glyph, not a crop to its ink. Two treatments, pick one per deck and use it everywhere:
+
+- **Filled circle** — fill a theme colour that differs from the card/surface (a neutral tint one step lighter, or a muted accent), with a thin outline in the card-edge family. The icon variant must contrast the *circle's* fill, not the card behind it — check the pairing against the fill.
+- **Outline-only circle** — no fill; the ring is used purely as a margin. 1–1.5 pt line in a theme or accent colour. The icon variant is chosen for the surface, as usual.
+
+Diameter ≈ 1.4–1.6× the icon size (about 0.08–0.15 in of air on each side for standard icons). Identical diameter, fill and line for every icon in a row, and across a deck. Never circle one icon in a row and leave the rest bare, and never mix filled and outline circles on one slide. In a card, the padding inset is measured to the *circle's* edge, the same on all four sides of every card.
+
+**Card patterns.** Two patterns cover most card slides; pick one per slide.
+
+- **Standard card** — small circled icon at the top-left, heading beside it, body below at full card width. For grids of three or more cards and for dense slides (four to seven items) where every card must carry comparable text. Icon 0.25–0.45 in, circle ≈1.5×, heading in the card-heading size, body at body size or one step below.
+- **Alternate / feature card** — a larger icon on the left inside a larger circle, with the title and content padded to the right of the icon column for more impact. Use it where applicable: one to three cards per slide, a key statement or takeaway, an explainer or how-to panel, an agents/services pair, a workflow step that carries the slide. Icon 0.65–0.9 in, circle 1.0–1.35 in (≈1.5× the icon), circle vertically centred in the card. Text starts after the icon column plus ≈0.3 in of gap; padding is generous on all sides (0.3–0.35 in top, right and bottom — more than a standard card). Heading one size step above the standard card heading; body at body size. Measure the card's height from the wrapped text at the *reduced* text width — never reuse a standard card height, the narrower column wraps more lines. Not for dense grids: squeezed into a four-across row, the text column becomes too narrow to read.
+
+One pattern per slide; alternating patterns across slides is rhythm, mixing them within a grid is noise.
 
 **Colour.** Use the variant made for the surface: light artwork on dark, dark artwork on light. Do not recolour a single icon to "match" — a deck with one hand-tinted icon looks broken. Never place a mid-tone icon on a mid-tone background.
 
@@ -196,7 +211,7 @@ When the template gives no explicit rule, derive one from what it does provide:
 1. Measure the title size and the body size. The ratio between them sets the "how loud is a title" character of the deck.
 2. Measure the kicker (if any) and express it as a fraction of the title size — that fraction is the template's own convention.
 3. Measure the gap from title baseline to first body line, and express it as a multiple of body line spacing.
-4. Measure the icon used in the demo slides and take its band (inline / card / hero) as the template's icon scale.
+4. Measure the icon used in the demo slides and take its band (inline / card / hero) as the template's icon scale. Note whether the demo circles its icons, and if so which treatment (filled or outline-only) and the circle-to-icon ratio — that becomes the deck's circle convention (§6).
 5. Measure the margin and express content width as a fraction of page width; use that fraction when you need a column inside the content area.
 6. Record all of it in the descriptor, so nobody has to repeat the measurement.
 
@@ -210,7 +225,7 @@ Before the deck leaves the building:
 2. Titles are short noun phrases, at the same y on every slide of the same type; the claim sits in the sub-head, and longer context in a full-width block above the content.
 3. Kickers are rare and flag an exception: never a repeated section label, never a restatement of the title, never a callout; none on covers/dividers.
 4. Any progression bar names every section, sits in the header or footer band rather than the content, covers six sections at most, and marks exactly one as current.
-5. Icons are one family, one size per row, correct variant for the surface, aligned to cap height or card inset.
+5. Icons are one family, one size per row, correct variant for the surface (and, if circled, contrasting the circle fill), aligned to cap height or card inset; circles are one treatment deck-wide, and feature-card text clears the icon column.
 6. Every text block is inside the content area; nothing enters the footer band.
 7. No type below the template's body size; nothing shrunk to fit.
 8. Images cropped, not stretched; no subject covered by text.
