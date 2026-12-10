@@ -1,6 +1,6 @@
 ﻿---
 name: pptx-template-processing
-description: Use when turning a PowerPoint demo deck into a reusable template pack — stripping the demo slides into a clean .potx plus an editable .pptx twin, writing a template-usage/layout descriptor, and extracting icon and brand assets into a browsable library. Covers documenting a template's layouts, palette, fonts and placeholders from its XML, extracting icons from an icon deck into SVG/PNG assets, and deploying or packaging the resulting template folder, even when the user does not say "POTX" or "descriptor".
+description: Use when turning a PowerPoint demo deck into a reusable template pack — stripping the demo slides into a clean .potx plus an editable .pptx twin, writing a template-usage/layout descriptor, and extracting icon and brand assets into a browsable library. Covers documenting a template's layouts, palette, fonts and placeholders from its XML, extracting icons from an icon deck into SVG/PNG assets, deploying or packaging the resulting template folder, and composing or reviewing slides on a template — kicker/eyebrow placement, icon size and colour, grid, spacing and density — even when the user does not say "POTX" or "descriptor".
 ---
 
 # PPTX Template Processing
@@ -15,6 +15,7 @@ Build a reusable template pack from a source PowerPoint deck. The pack has three
 - A template needs a layout/usage descriptor so authors pick the right layout instead of redrawing pages.
 - An icon deck needs to become an asset library (SVG + PNG) that slides can reference by name.
 - A template pack needs to be deployed / indexed in a templates folder.
+- Slides are being composed on a template and the placement rules matter (kickers, icons, grid, spacing) — see section 4.
 
 ## Outputs (the pack)
 
@@ -159,7 +160,24 @@ python .opencode/skills/pptx-template-processing/scripts/build_icon_gallery.py `
 
 Logos, disclaimer marks, and phase/approach icons are few, named, and reused by role (not browsed as a grid). Copy them as **EMF + PNG** into a small brand folder with role-based names. Record provenance (which template/media they came from) in the working memory or a small manifest; confirm a mark's meaning visually in PowerPoint when the filename is not descriptive.
 
-## 4. Deploy / index the pack
+## 4. Authoring rules for slides built on the template
+
+The descriptor says what this template contains. These are the conventions that hold for **any** deck built on **any** template — measure the template, then apply them. Full version: `references/pptx-layout-conventions.md` (read it before composing or reviewing slides; it covers kickers, titles, body, icons, imagery, charts, contrast, density, furniture, section progression, spacing and a pre-flight checklist).
+
+The rules that change output the most:
+
+- **Measure the grid first, from the layout** — left margin, content top, body left edge, right margin, content bottom, gutter. Everything is placed on those six numbers, never eyeballed from the demo slides.
+- **Kicker = exception flag, not a label.** Reserve it for something the reader must not miss — a risk, a decision needed, a status change, a caveat. Rare by definition: if every page carries one, none is exceptional. Never a repeated section label, never a restatement of the title, never a callout box. 2–5 words, ~40–50% of title size, one theme colour, at most one per slide, same left edge as the title, in a placeholder rather than a loose text box.
+- **Titles stay short; the claim goes in the sub-head.** Titles are 2–6 word noun phrases, at the same y across slides of the same type. The argument sits in the one-line sub-head; when it needs more room, add a full-width context block between the sub-head and the content. If it doesn't fit, shorten the words — never shrink the type or push the body down.
+- **Icons are measured, not nudged.** Three bands (0.25–0.45 in inline, 0.4–0.7 in cards, 0.8–1.2 in hero), one band per slide, every icon in a row exactly the same size. Align inline icons to the cap height of the first text line, card icons to a consistent inset. Use the variant built for the surface — light on dark, dark on light — and never hand-tint one icon to match. One drawing family per deck, one meaning per glyph.
+- **Hierarchy by size and weight, not colour.** Accent for about a tenth of the page, on the one thing that should be seen; extended chart palettes stay in charts.
+- **Density:** one idea per slide, 45–75 characters per line, ~6 bullets maximum, whitespace treated as an element. Cut or split rather than reduce type below the template's body size.
+- **Furniture from the master** — footer, logo, slide number are never retyped or repositioned by hand.
+- **Section progression is optional, and capped at six.** A chevron bar marks the current section on every content slide — never on a cover, agenda, divider, quote or closing page. Chevrons only where sections run in sequence; plain segments when they are parallel. It sits in the header or footer band, outside the content, and never pushes the body down — if neither band has room, drop the bar rather than shrink the page. It needs one- or two-word section names used identically on the bar, the agenda and the divider, so the decision comes before the agenda is written, and the agenda and divider pages have to be built to match it because generic templates do not ship a chevron bar.
+
+When a template contradicts one of these (a kicker smaller than body text, a title that shifts between layouts, icons at three sizes in one row), follow the template for output and record the deviation in the descriptor — otherwise the next author reads it as a mistake and "fixes" it.
+
+## 5. Deploy / index the pack
 
 - Put the `.potx`, the editable `.pptx` twin, the reference deck `.pptx`, the descriptor, and `assets/` under the templates folder. Add a templates `README.md` that indexes the pack, gives the "start a deck" steps, maps questions to descriptor sections, and lists the traps.
 - Update the plan-of-record / tasks log (done, dated, artefact path). Record established facts and open questions in working memory; keep an older layout inventory only as a pointer marked *Superseded*.
@@ -176,3 +194,9 @@ Logos, disclaimer marks, and phase/approach icons are few, named, and reused by 
 - **Editing source templates in place.** Copy into working materials; regenerate derived files.
 - **Using `python-pptx` to open the `.potx`.** It can't; flip content type to a temp `.pptx` for inspection.
 - **Trusting a "no errors" save.** Run the package validator and a real PowerPoint open check.
+- **Treating the conventions as harder than the template.** They fill gaps; where the template is explicit, the template wins — and the deviation gets documented, not silently corrected.
+- **Kicker used as a section label.** Repeating the same strip on every page to say where you are spends the one device meant to mark an exception; a kicker most slides do not need is decoration, and the slide that genuinely needs flagging goes unnoticed.
+- **Icons sized by eye.** One band per slide, identical size per row, optical alignment to the first text line — otherwise a tidy grid reads as hand-placed.
+- **Writing the argument into the title.** A sentence-long headline grows the type, pushes the body down and does the sub-head's job badly. Short title, claim in the sub-head, longer context in a full-width block above the content.
+- **Shrinking type to fit.** Rewrite shorter or split the slide; type below the template's body size is the one compromise a reader always notices.
+- **A progression bar with more than six sections.** The labels stop being readable, so the bar stops being navigation. Drop it, group the sections, or leave wayfinding to the dividers — and never let the bar push the content down to make room.
