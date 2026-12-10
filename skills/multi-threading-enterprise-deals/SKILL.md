@@ -4,7 +4,7 @@ description: Use when working an enterprise B2B deal. Builds relationships with 
 ---
 
 # Multi-Threading Enterprise Deals
-> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+> Consulting skills reference: distributed as part of [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills); original source [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills).
 
 ### When to use
 Build relationships with 4–6 stakeholders in a single buyer organization instead of a single champion. Enterprise deals (100k+, 6+ month cycles) have multiple buyers: economic buyer (controls budget), technical buyer (evaluates capability), user champion (day-to-day end-user), potential blockers (finance, legal, operations), and executive sponsor (activates purchasing). Reduce deal risk and maximize scope.

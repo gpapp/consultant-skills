@@ -4,7 +4,7 @@ description: Use within 30 days of closing a project to systematically map accou
 ---
 
 # Twelve-Vector Account Expansion
-> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+> Consulting skills reference: distributed as part of [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills); original source [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills).
 
 ### When to use
 Within 30 days of closing an initial client project, systematically map the account for expansion opportunities. Most consultants deliver, wrap up, and disappear. Account expansion is structured internal networking inside an account you already own trust in: the highest-probability pipeline for repeat revenue.

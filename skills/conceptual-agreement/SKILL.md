@@ -4,7 +4,7 @@ description: Use before writing any proposal. The alignment ritual with the econ
 ---
 
 # Conceptual Agreement
-> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+> Consulting skills reference: distributed as part of [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills); original source [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills).
 
 ### When to use
 Before you write any proposal. You've had initial contact with a prospect, they've described a problem, and you're tempted to jump straight to your solution and a price. Stop. Use this ritual to confirm mutual understanding of objectives, measures, and value with the economic buyer. This is the most critical moment in the sales process, it determines whether the proposal gets accepted or rejected.

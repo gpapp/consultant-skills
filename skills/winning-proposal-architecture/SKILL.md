@@ -4,7 +4,7 @@ description: Use when writing a consulting proposal. Alan Weiss structure: situa
 ---
 
 # Winning Proposal Architecture
-> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+> Consulting skills reference: distributed as part of [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills); original source [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills).
 
 ### When to use
 You've completed conceptual agreement and the economic buyer has confirmed objectives, measures, and authority. Now you write the proposal. Use this structure to increase acceptance rates. The architecture mirrors the buyer's thinking: "Here's your situation and goals. Here's our approach. Here's the investment and value."

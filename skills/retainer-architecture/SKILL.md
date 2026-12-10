@@ -4,7 +4,7 @@ description: Use when converting one-off project work into recurring monthly ret
 ---
 
 # Retainer Architecture
-> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+> Consulting skills reference: distributed as part of [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills); original source [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills).
 
 ### When to use
 Your clients hire you for one-off projects (3–6 month engagements). You finish. They come back 6 months later with a new project. You want to turn this into recurring monthly revenue, so you're not starting from zero every 6 months. You need a framework for converting project-to-project chaos into stable, predictable income.

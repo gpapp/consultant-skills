@@ -4,7 +4,7 @@ description: Use when a prospect says 'you don't have experience in our industry
 ---
 
 # Industry Objection Playbook
-> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+> Consulting skills reference: distributed as part of [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills); original source [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills).
 
 ### When to use
 A prospect says: "You've never worked in our industry before." You're trying to enter a new vertical but worry you'll be perceived as an outsider. A competitor points out you lack "industry experience." You're a consultant with proven chops in one industry trying to apply them to another. You want to overcome the "you need to be from our world" objection without giving up.

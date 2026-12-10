@@ -4,7 +4,7 @@ description: Use when building B2B authority through LinkedIn content. Daily pos
 ---
 
 # LinkedIn Authority System
-> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+> Consulting skills reference: distributed as part of [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills); original source [peterod99/consultant-skills](https://github.com/peterod99/consultant-skills).
 
 ### When to use
 You need to build professional visibility on LinkedIn as a solo consultant or fractional service provider. This is for establishing thought leadership and generating inbound interest, not for direct outbound messaging. Run this system in parallel with lead generation but view it as a compound long-term play (18–24 month ROI curve).
