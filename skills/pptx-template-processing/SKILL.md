@@ -1,0 +1,178 @@
+﻿---
+name: pptx-template-processing
+description: Use when turning a PowerPoint demo deck into a reusable template pack — stripping the demo slides into a clean .potx plus an editable .pptx twin, writing a template-usage/layout descriptor, and extracting icon and brand assets into a browsable library. Covers documenting a template's layouts, palette, fonts and placeholders from its XML, extracting icons from an icon deck into SVG/PNG assets, and deploying or packaging the resulting template folder, even when the user does not say "POTX" or "descriptor".
+---
+
+# PPTX Template Processing
+
+> Consulting skills reference: [gpapp/consultant-skills](https://github.com/gpapp/consultant-skills).
+
+Build a reusable template pack from a source PowerPoint deck. The pack has three parts that belong together: a `.potx` template (the thing people start from), a descriptor/guidance document (the thing that tells them how to use it without guessing), and extracted icon/brand assets (the reusable art). Keep the source `.pptx` untouched; every derived file is regenerated from it.
+
+## When to use
+
+- A demo/showcase `.pptx` needs to become a clean `.potx` template.
+- A template needs a layout/usage descriptor so authors pick the right layout instead of redrawing pages.
+- An icon deck needs to become an asset library (SVG + PNG) that slides can reference by name.
+- A template pack needs to be deployed / indexed in a templates folder.
+
+## Outputs (the pack)
+
+| Output | Purpose | Typical location |
+|---|---|---|
+| `<name>.potx` | The template to start from (master + layouts, no demo slides) | templates folder |
+| `<name>-template-guidance.md` | Descriptor: palette, type, master furniture, every layout with placeholder geometry, selection rules | templates folder |
+| `assets/<icon-pack>/` | Icon library: SVG + PNG per icon, `index.csv`, `gallery.html`, contact sheets, README | `assets/` |
+| `assets/<brand>/` | Logos/phase/disclaimer marks as EMF + PNG | `assets/` |
+| `README.md` | Entry point that indexes the pack and the "start a deck" steps | templates folder |
+
+Never edit the source `.pptx` / icon deck. Copy/move the originals into place; regenerate derived files from them.
+
+## Agent use
+
+This skill is designed to be run as a self-contained agent. Give the agent: the source deck path(s), the target templates/assets folders, the Python executable/environment to use for document work, and any workspace conventions (where plans/tasks/memory live). The agent should return the artefact paths, the validation/open-check result, and any facts that could not be verified.
+
+## 1. Create the POTX from a PPTX
+
+The goal is a real template file, not a deck with slides deleted by hand. Deleting by hand leaves slide media, stale metadata, and the wrong content type.
+
+**Recipe** (script: `scripts/build_potx.py` — run with a Python that has `python-pptx`):
+
+1. Open the source with `python-pptx` and drop every slide (remove the `sldId` and drop its relationship). Keep masters, layouts, theme, notes master, and media referenced by layouts/masters.
+2. Remove any `sectionLst` from `ppt/presentation.xml`. Sections reference slide ids; leaving them behind makes PowerPoint offer to repair the file. (No sections, nothing to do.)
+3. Rewrite `[Content_Types].xml`: `application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml` → `...presentationml.template.main+xml`. This is what makes PowerPoint treat the file as a template.
+4. Reset `docProps/app.xml`: `Slides=0`, `Notes=0`, `Words=0`, `Paragraphs=0`, `HiddenSlides=0`, `MMClips=0`; `HeadingPairs` = Theme (1) + Slide Titles (0); `TitlesOfParts` = the single theme/master name; `Template` = the potx filename; `AppVersion=16.0000`. Resetting matters because stale counts/titles make PowerPoint and explorers report phantom slides.
+5. Set `docProps/core.xml` `dc:title` to a human name for the template. Keep creator/timestamps/thumbnail (the thumbnail gives Explorer a preview) unless asked to scrub them.
+6. Save as `.potx`.
+
+```powershell
+python .opencode/skills/pptx-template-processing/scripts/build_potx.py `
+  --src "<templates>/<source>.pptx" `
+  --dst "<templates>/<template>.potx" `
+  --title "<Template title>"
+```
+
+**Also emit the editable twin** with `--also-pptx <path>`. The same pass writes the slide-free package a second time with the content type left as `presentation.main+xml`, so you get a `.pptx` that opens straight into edit mode and that python-pptx can read. Do this when people will copy the file to start a deck: a `.potx` protects itself from accidental overwrite but forces every scripted consumer to copy-and-flip, so shipping both — generated together, never hand-edited — is usually the pragmatic answer. Do not let one format go stale against the other.
+
+```powershell
+python .opencode/skills/pptx-template-processing/scripts/build_potx.py `
+  --src "<templates>/<source>.pptx" `
+  --dst "<templates>/<template>.potx" `
+  --title "<Template title>" `
+  --also-pptx "<templates>/<template>-editable.pptx"
+```
+
+**Validate** (script: `scripts/validate_potx.py`): 0 broken relationship targets, 0 undeclared parts, 0 overrides without a part, 0 slide parts / 0 `sldId` entries, expected layout/master counts, only the media the layouts actually reference, `template.main+xml` content type, and app metadata showing 0 slides.
+
+```powershell
+python .opencode/skills/pptx-template-processing/scripts/validate_potx.py "<templates>/<template>.potx"
+```
+
+**Open-check in PowerPoint (Windows, definitive).** `soffice` may be absent; COM is the reliable check on a machine with Office installed. PowerShell 5.1 works (`pwsh` may not exist):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$ppt = New-Object -ComObject PowerPoint.Application; $ppt.DisplayAlerts = 1; ^
+   $p = $ppt.Presentations.Open('<full-path-to-potx>', $true, $false, $false); ^
+   Write-Host ('slides=' + $p.Slides.Count + ' designs=' + $p.Designs.Count + ' layouts=' + $p.Designs[1].SlideMaster.CustomLayouts.Count); ^
+   $p.Close(); $ppt.Quit()"
+```
+
+Confirm: 0 slides, expected design/layout counts, no repair prompt.
+
+**Caveats**
+- `python-pptx` cannot open a `.potx` (it rejects `template.main+xml`). To inspect a potx with python-pptx, copy to a temp `.pptx` and flip the content type back. The `--also-pptx` twin avoids this entirely.
+- Do not remove `notesMaster` / layout-master rels that the package expects; only remove slide parts and their rels/ids.
+- `validate_potx.py` only understands the `.potx`. Check the `--also-pptx` twin by opening it with python-pptx (0 slides, expected layout count) and in PowerPoint (no repair) — same expectations, different probe.
+
+## 2. Build the descriptor / guidance document
+
+The descriptor is the source of truth for *how to use the template*. It must be grounded in the template's actual XML, not in how the demo slides look. Read facts; don't guess.
+
+**Where it lives:** next to the template (e.g. `<name>-template-guidance.md`). Model the structure on an existing good descriptor in the workspace if one exists.
+
+### How to extract facts
+
+Use python-pptx for the easy facts and `lxml` over the PPTX zip for the precise ones. Useful inspections (all reproducible as small scripts):
+- **Identity:** slide size (`prs.slide_width/height`), master count, layout count, demo slide count, theme name/fonts (`ppt/theme/theme1.xml` `a:fontScheme`), theme colours (`a:clrScheme`).
+- **Master furniture:** iterate master shapes for placeholders/pictures/textboxes with positions (`a:xfrm a:off/a:ext`, EMU/914400 = inches) and text.
+- **Per-layout reference (the core table):** for every `slideLayoutN.xml` list placeholder shapes (`p:nvPr/p:ph`), their type (`title/ctrTitle/subTitle/body/pic/ftr/dt/sldNum/...`), idx, and `a:xfrm` position/size. Also note non-placeholder shapes that define the layout (panels, arrows, decorative pics) — authors need to know what is baked in.
+- **Surfaces/backgrounds:** `p:cSld/p:bg` per layout — solid fill (`a:srgbClr`/scheme) or image (`a:blip`). Record the actual colour/image, then derive the readable text colour from the real background (bright artwork can require dark text). Do not assume a dark template means white text everywhere.
+- **Type scale:** layout/master `p:txStyles` and placeholder `a:lstStyle` / `a:rPr` sizes (`sz` is hundredths of a point), fonts (`+mj-lt`/`+mn-lt`/typeface), bold.
+- **Charts:** slides with `p:graphicFrame` containing a chart relationship; read chart title and chart type.
+- **Hand-built demo slides:** slides whose meaning is not captured by a layout (timelines, phase diagrams, disclaimer composition) — record positions/sizes so the descriptor can explain how to rebuild them.
+
+### Sections the descriptor should contain
+
+1. **Header** — template-to-start-from (`.potx`), reference deck (`.pptx`), icon library path, brand assets path, slide size, date analysed.
+2. **What the file actually is** — master count, layout count, demo-slide count; start from the potx or copy the pptx and delete demo slides; warn that demo slides carry placeholder text.
+3. **Colour palette** — primary accents (with role), extended chart-only palette (separately labelled so it is not used as brand accents), gradient definition and its constraint. Source from the deck's own palette slide when present; confirm against theme XML.
+4. **Fonts and type scale** — theme major/minor; a table of element → size/weight/face/notes (cover, section header, content title, eyebrow, lead, body, footnote, footer). Be precise; read the actual values.
+5. **Master furniture** — every persistent element with position/size and whether it is fixed text or a field (slide number). Call out zero-size helper shapes so nobody "fixes" them.
+6. **How the layouts are organised** — naming patterns, then a **Surfaces** subsection (the real surface→text-colour mapping), then **baked-in imagery/panels/decoration** (fixed pictures that are NOT placeholders; panel shapes that explain off-margin text slots).
+7. **Layout reference (all layouts)** — one row per layout: number, name, and every placeholder with `TYPE x,y · w×h` (inches). This is the table authors use instead of eyeballing. Mark inherited/master slots explicitly.
+8. **Layout selection guide** — "what the slide has to do → use this layout" table. Resolve ambiguous names (a layout named for a case study but with no picture placeholder is not the one for a case-study photo).
+9. **Content area and safe margins** — a small coordinate map (usable area, margins, title/eyebrow/content bands).
+10. **Icon library** — where it lives, how to browse (`gallery.html` / `index.csv` / contact sheets), how to insert (prefer SVG, PNG fallback), sizing, colour-variant rule. Link the brand-asset folder.
+11. **Charts** — which demo slide shows which chart type (and how many), with the palette rule.
+12. **Hand-built elements** — anything with no layout (phase diagram, disclaimer composition): give coordinates/order and the asset names.
+13. **Building a deck** — the concrete start-from-potx steps (and the "copy the pptx and delete slides" alternative). Mention the gotcha: opening a potx may open it for edit; save the new deck as `.pptx` in the working folder.
+14. **Key rules** — short, opinionated, grounded in the real traps (don't hard-code fonts; don't recolour a layout to fake a different surface; baked-in sample photos; fixed footer; delete demo text; icons by concept not clip-art).
+
+### Verification pass
+
+Re-read the descriptor against the XML for the claims that are easy to get wrong: font sizes (eyebrow/body/title), which layouts are light/bright/dark, which "photo" layouts actually have a picture *placeholder* vs a baked-in picture, fixed footer text, chart slide numbers, and the slide that contains each hand-built composition. Fix the doc, not the template.
+
+## 3. Extract icons and store as assets
+
+Two kinds of art, stored separately because they are used differently:
+
+### A. Icon deck → browsable library (`assets/<icon-pack>/`)
+
+Source: an icon `.pptx` where each icon is a `<p:pic>` carrying a PNG `a:blip` and an `asvg:svgBlip` SVG.
+
+**What to extract per icon** (script: `scripts/extract_icons.py`):
+- the SVG bytes (editable, preferred) and the PNG bytes (fallback) — keep both, same basename.
+- metadata: category (slide title / first text), source slide, grid row/col, position/size in inches, mean colour and spread.
+
+**Naming / dedupe** (this is what makes the library usable):
+- Group colour variants of the same drawing under one number. Hash the SVG path data (`d` attributes) with colour ignored so colour variants of one glyph collapse to one group.
+- File name: `<NN>_<colour>.svg|png` where `NN` is the group number within the category and `colour` is a bucket derived from the opaque PNG pixels (`white`, `black`, `blue`, `cyan`, `violet`, `mint`, `grey`, `multi`). The bucket is a finding aid, not a recolour instruction.
+- Slugify category folder names (`&`→`and`, `/`→`-`, lowercase). Merge obvious duplicate category names.
+- Skip exact duplicate files (same category + same PNG hash).
+
+**Also emit:**
+- `index.csv` — one row per file: `category,asset,source_slide,grid_row,grid_col,x_in,y_in,w_in,h_in,colour,mean_hex,colour_spread,formats`.
+- `gallery.html` — every icon visible, filterable by name (script: `scripts/build_icon_gallery.py`).
+- `_contact-sheets/<category>.png` — one labelled sheet per category for quick scanning.
+- `README.md` — how it's organised, how to pick/insert an icon, the category table.
+- `emf/` + `emf/index.csv` for any EMF media referenced by the deck (logos/marks), kept separate from the grid icons.
+
+```powershell
+python .opencode/skills/pptx-template-processing/scripts/extract_icons.py `
+  --src "<templates>/<icon-deck>.pptx" --out "<templates>/assets/<icon-pack>"
+python .opencode/skills/pptx-template-processing/scripts/build_icon_gallery.py `
+  --icons "<templates>/assets/<icon-pack>"
+```
+
+### B. Brand marks → `assets/<brand>/`
+
+Logos, disclaimer marks, and phase/approach icons are few, named, and reused by role (not browsed as a grid). Copy them as **EMF + PNG** into a small brand folder with role-based names. Record provenance (which template/media they came from) in the working memory or a small manifest; confirm a mark's meaning visually in PowerPoint when the filename is not descriptive.
+
+## 4. Deploy / index the pack
+
+- Put the `.potx`, the editable `.pptx` twin, the reference deck `.pptx`, the descriptor, and `assets/` under the templates folder. Add a templates `README.md` that indexes the pack, gives the "start a deck" steps, maps questions to descriptor sections, and lists the traps.
+- Update the plan-of-record / tasks log (done, dated, artefact path). Record established facts and open questions in working memory; keep an older layout inventory only as a pointer marked *Superseded*.
+- The descriptor and the icon library are derived — when the source template changes, regenerate; do not hand-patch the generated library.
+
+## Common mistakes
+
+- **Hand-deleting slides and calling it a template.** Wrong content type, stale app metadata, orphaned media. Build the potx by recipe.
+- **Describing what the demo *looks like* instead of what the layout *is*.** Read layout XML; demo slides contain manual overrides.
+- **Assuming a dark template means white text everywhere.** Map surfaces from `p:bg`; bright artwork can require dark text.
+- **Counting a baked-in picture as a picture placeholder.** Check for `p:nvPr/p:ph type="pic"`; a plain `p:pic` is fixed art.
+- **Merging icon sources or dropping the SVG.** One source per origin; keep SVG (editable) + PNG (fallback) together.
+- **Guessing font sizes / positions.** Read `sz`, `a:off`, `a:ext`. Small errors break the point of the descriptor.
+- **Editing source templates in place.** Copy into working materials; regenerate derived files.
+- **Using `python-pptx` to open the `.potx`.** It can't; flip content type to a temp `.pptx` for inspection.
+- **Trusting a "no errors" save.** Run the package validator and a real PowerPoint open check.
