@@ -92,6 +92,8 @@ A kicker **flags an exception**. It is the strip that tells a reader, before the
 - Left-align, ragged right. Do not justify and do not centre running text.
 - Space between paragraphs greater than space between lines, so grouping is visible without boxes.
 - Sub-heads sit directly above their paragraph, with a gap below them smaller than the gap to the previous block.
+- **Write full sentences.** Body and card copy should be presentation-ready prose a presenter can speak from, not telegraphic fragments. No brevity directive applies by default: the only standing constraints are the template's geometry and type sizes and the short-title rule (§4). If those force text to be cut, call the constraint out explicitly instead of silently thinning the copy.
+- **Keep any content record in sync.** Where a deck has a slide-by-slide content record (Markdown copy of the deck), update it paragraph-for-paragraph in the same change as the builder; a record that lags the deck resurrects deleted wording.
 
 ## 6. Icons
 
@@ -131,7 +133,7 @@ One pattern per slide; alternating patterns across slides is rhythm, mixing them
 
 **Card backgrounds.** A card may carry a solid theme colour or a darkened theme gradient instead of a flat neutral — the template's bright gradient darkened until white/light body text stays legible on every stop. Keep the stops dark, keep one background per deck (or per slide type), and give the circle its own contrast against it: on a dark gradient card, a light circle is what makes a coloured icon read as a mark rather than a watermark.
 
-**Colour.** Use the variant made for the surface: light artwork on dark, dark artwork on light. Do not recolour a single icon to "match" — a deck with one hand-tinted icon looks broken. Never place a mid-tone icon on a mid-tone background.
+**Colour.** Use the variant made for the surface: light artwork on dark, dark artwork on light. Where the library offers a coloured/gradient variant of a glyph, **prefer it** — coloured glyphs read as designed marks and carry the deck's accent identity; white/black variants are the surface-matched fallbacks for glyphs (and whole categories) that exist only in monochrome. Do not recolour a single icon to "match" — a deck with one hand-tinted icon looks broken. Never place a mid-tone icon on a mid-tone background, and never place a thin coloured outline glyph on a dark circle of similar value (see Circled icons).
 
 **Family.** One drawing family per deck: same stroke weight, same level of detail, same corner treatment. Mixing outline and filled icons, or flat and 3-D, is the fastest way to look assembled rather than designed.
 
@@ -147,6 +149,7 @@ One pattern per slide; alternating patterns across slides is rhythm, mixing them
 - Text over a photograph needs a scrim: a gradient or translucent panel behind the type, or the text moves to the calm area of the image.
 - Keep one treatment across the deck (same tint, same blur, same crop logic). Mixed treatments look like borrowed images.
 - Photographs are not background texture for body copy. If the text needs to survive, the image must recede.
+- **Covers and titles:** where a template offers both bright artwork and dark coloured artwork (near-black pages with a soft blue/violet/teal glow, kept as layout backgrounds or media), prefer the **dark coloured artwork with light/white type** for the cover/title slide. Bright artwork (e.g. a cyan wash) forces dark type and reads as a different, lighter deck; reserve it for the layouts designed around it (quotes, people pages) rather than the title. Derive the type colour from the actual artwork, never from the theme in the abstract.
 
 ## 8. Charts
 
@@ -213,7 +216,7 @@ When the template gives no explicit rule, derive one from what it does provide:
 1. Measure the title size and the body size. The ratio between them sets the "how loud is a title" character of the deck.
 2. Measure the kicker (if any) and express it as a fraction of the title size — that fraction is the template's own convention.
 3. Measure the gap from title baseline to first body line, and express it as a multiple of body line spacing.
-4. Measure the icon used in the demo slides and take its band (inline / card / hero) as the template's icon scale. Note whether the demo circles its icons, and if so which treatment (filled or outline-only) and the circle-to-icon ratio — that becomes the deck's circle convention (§6).
+4. Measure the icon used in the demo slides and take its band (inline / card / hero) as the template's icon scale. Note whether the demo circles its icons, and if so which treatment (filled or outline-only) and the circle-to-icon ratio — that becomes the deck's circle convention (§6). Check which colour buckets the icon library actually contains per category: some categories are monochrome-only, so record that before promising coloured glyphs in the descriptor.
 5. Measure the margin and express content width as a fraction of page width; use that fraction when you need a column inside the content area.
 6. Record all of it in the descriptor, so nobody has to repeat the measurement.
 
@@ -227,10 +230,10 @@ Before the deck leaves the building:
 2. Titles are short noun phrases, at the same y on every slide of the same type; the claim sits in the sub-head, and longer context in a full-width block above the content.
 3. Kickers are rare and flag an exception: never a repeated section label, never a restatement of the title, never a callout; none on covers/dividers.
 4. Any progression bar names every section, sits in the header or footer band rather than the content, covers six sections at most, and marks exactly one as current.
-5. Icons are one family, one size per row, correct variant for the surface (and, if circled, contrasting the circle fill), aligned to cap height or card inset; circles are one treatment deck-wide, and feature-card text clears the icon column.
-6. Every text block is inside the content area; nothing enters the footer band.
+5. Icons are one family, one size per row, correct variant for the surface — coloured/gradient where the library offers it, white/black only as surface fallbacks (and, if circled, contrasting the circle fill), aligned to cap height or card inset; circles are one treatment deck-wide, and feature-card text clears the icon column.
+6. Every text block is inside the content area; nothing enters the footer band. Copy is presentation-ready full sentences (no telegraphic fragments), and any content-record document matches the deck paragraph-for-paragraph.
 7. No type below the template's body size; nothing shrunk to fit.
-8. Images cropped, not stretched; no subject covered by text.
+8. Images cropped, not stretched; no subject covered by text. Cover/title uses the preferred (dark coloured, where offered) artwork with type colour derived from it.
 9. Charts: message in the chart title or sub-head, theme palette, legible labels, consistent formatting.
 10. Contrast checked on the real background, not on the theme's default.
 11. Footer, logo and slide number come from the master; no manual duplicates.
