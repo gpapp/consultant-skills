@@ -93,6 +93,7 @@ A kicker **flags an exception**. It is the strip that tells a reader, before the
 - Space between paragraphs greater than space between lines, so grouping is visible without boxes.
 - Sub-heads sit directly above their paragraph, with a gap below them smaller than the gap to the previous block.
 - **Write full sentences.** Body and card copy should be presentation-ready prose a presenter can speak from, not telegraphic fragments. No brevity directive applies by default: the only standing constraints are the template's geometry and type sizes and the short-title rule (§4). If those force text to be cut, call the constraint out explicitly instead of silently thinning the copy.
+- **Commands as command-line boxes.** Where a slide shows an install or update command, present it in a black box with white *proportional* theme type (white on black, never monospace). Show only the user-facing command itself — no script names, no flags, no arguments; the prose around it explains what happens when it is run.
 - **Keep any content record in sync.** Where a deck has a slide-by-slide content record (Markdown copy of the deck), update it paragraph-for-paragraph in the same change as the builder; a record that lags the deck resurrects deleted wording.
 
 ## 6. Icons
