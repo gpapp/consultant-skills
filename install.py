@@ -82,7 +82,10 @@ def claude_agent_text(text, stem):
     if not has_name:
         out.insert(0, "name: %s" % stem)
     if not has_tools:
-        out.append("tools: WebSearch, WebFetch")
+        if stem == "processing-raw-intake":
+            out.append("tools: Read, Write, Edit, Bash, Glob, Grep, Skill")
+        else:
+            out.append("tools: WebSearch, WebFetch")
     return "---\n" + "\n".join(out) + "\n---\n" + "\n".join(body).rstrip() + "\n"
 
 
