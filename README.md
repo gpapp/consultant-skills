@@ -107,8 +107,10 @@ The installer replaces only the skill folders and agent files whose names this p
 | LibreOffice (`soffice`) | `--render` only | on macOS the app path is detected automatically |
 | Poppler (`pdftoppm`) | `--render` only | Converts the PDF to PNGs |
 | Segoe Fluent Icons / MDL2 | glyph icons only | Windows only; use SVG icons on other platforms |
+| python-pptx, lxml, Pillow, PyYAML | pptx-builder and pptx-template-processing scripts | `pip install python-pptx lxml Pillow PyYAML` |
+| pypdf, pdfplumber, python-pptx, openpyxl, lxml | processing-raw-intake (via the Anthropic document skills) | install in the Python env used for document work |
 
-`install.py` checks and reports these at the end of every run. `--check` and `--build` need only Python and the template; rendering adds LibreOffice and Poppler.
+`install.py` checks and reports the platform tools at the end of every run. `--check` and `--build` need only Python and the template; rendering adds LibreOffice and Poppler. The Python packages above are not checked by the installer — install them in the environment used for document work.
 
 ## Update
 
