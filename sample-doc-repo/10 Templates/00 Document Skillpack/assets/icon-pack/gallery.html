@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Icon library</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#111;color:#eee;font:14px/1.45 Calibri,Arial,sans-serif}
+header{padding:28px 32px 8px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:.02em}
+p.sub{margin:0;color:#9aa}
+nav{padding:14px 32px;border-bottom:1px solid #262626;position:sticky;top:0;background:#111;z-index:2}
+nav a{color:#7BA8FF;text-decoration:none;margin-right:14px;font-size:13px}
+input{background:#1b1b1b;border:1px solid #333;color:#eee;padding:8px 12px;border-radius:6px;width:260px;margin-left:12px}
+section{padding:26px 32px}
+h2{font-size:16px;margin:0 0 2px;color:#00F6FF;text-transform:uppercase;letter-spacing:.08em}
+.meta{color:#888;font-size:12px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+figure{margin:0;background:#1a1a1a;border:1px solid #262626;border-radius:8px;padding:10px 6px 6px;text-align:center}
+figure img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto 8px}
+figcaption{font-size:10px;color:#999;word-break:break-all;font-family:Consolas,monospace}
+.hide{display:none}
+</style></head><body>
+<header>
+<h1>Icon library</h1>
+<p class="sub">Every icon is an SVG (editable) with a PNG fallback. File name = <code>NN_colour</code> — the same <code>NN</code> across colours is the same drawing.</p>
+</header>
+<nav><a href="#document-skillpack">Document Skillpack</a><input id="q" placeholder="Filter icons by name..."></nav><section id="document-skillpack"><h2>Document Skillpack</h2><div class="meta">4 files &middot; 4 glyphs</div><div class="grid"><figure data-name="arrow"><img src="document-skillpack/arrow.png" alt="arrow" loading="lazy"><figcaption>arrow</figcaption></figure><figure data-name="check"><img src="document-skillpack/check.png" alt="check" loading="lazy"><figcaption>check</figcaption></figure><figure data-name="document"><img src="document-skillpack/document.png" alt="document" loading="lazy"><figcaption>document</figcaption></figure><figure data-name="person"><img src="document-skillpack/person.png" alt="person" loading="lazy"><figcaption>person</figcaption></figure></div></section><script>
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{const v=q.value.toLowerCase();
+ for(const f of document.querySelectorAll('figure')){f.classList.toggle('hide',v&&!f.dataset.name.includes(v));}});
+</script></body></html>

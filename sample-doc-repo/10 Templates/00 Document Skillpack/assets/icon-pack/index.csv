@@ -1,0 +1,5 @@
+category,asset,source_slide,grid_row,grid_col,x_in,y_in,w_in,h_in,colour,mean_hex,colour_spread,formats
+Document Skillpack,arrow,1,1,1,0,0,1,1,blue,0078d4,1,svg+png
+Document Skillpack,check,1,1,2,0,0,1,1,green,107c10,1,svg+png
+Document Skillpack,document,1,2,1,0,0,1,1,violet,5c2d91,1,svg+png
+Document Skillpack,person,1,2,2,0,0,1,1,orange,d83b01,1,svg+png
